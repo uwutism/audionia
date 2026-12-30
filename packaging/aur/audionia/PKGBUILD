@@ -1,0 +1,55 @@
+# Maintainer: Audionia Contributors <https://github.com/uwutism/audionia>
+pkgname=audionia
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Cross-platform offline-first ebook reader and audiobook player with Tailscale sync companion"
+arch=('x86_64')
+url="https://github.com/uwutism/audionia"
+license=('GPL-3.0-or-later')
+depends=(
+  'alsa-lib'
+  'fontconfig'
+  'freetype2'
+  'gcc-libs'
+  'glibc'
+  'libglvnd'
+  'libx11'
+  'libxcb'
+  'libxkbcommon'
+  'wayland'
+)
+makedepends=(
+  'cargo'
+  'pkgconf'
+)
+optdepends=(
+  'zenity: native folder picker on GTK/GNOME desktops'
+  'kdialog: native folder picker on KDE Plasma desktops'
+  'xdg-utils: reveal books in file manager'
+  'tailscale: connect Audionia Sync across devices'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')" || cargo fetch --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --release -p audionia-desktop -p audionia-tailscale-desktop
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  install -Dm755 "target/release/audionia-desktop" "${pkgdir}/usr/bin/audionia-desktop"
+  install -Dm755 "target/release/audionia-tailscale-desktop" "${pkgdir}/usr/bin/audionia-tailscale-desktop"
+  install -Dm644 "packaging/linux/com.audionia.app.desktop" "${pkgdir}/usr/share/applications/com.audionia.app.desktop"
+  install -Dm644 "packaging/linux/com.audionia.tailscale.desktop" "${pkgdir}/usr/share/applications/com.audionia.tailscale.desktop"
+  install -Dm644 "assets/audionia_logo.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/audionia.png"
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

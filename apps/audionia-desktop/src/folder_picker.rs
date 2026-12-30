@@ -425,16 +425,95 @@ mod imp {
 #[cfg(not(target_os = "windows"))]
 mod imp {
     use std::path::{Path, PathBuf};
+    use std::process::Command;
 
     pub fn pick_library_folder_native(
-        _title: &str,
-        _initial_dir: Option<&Path>,
+        title: &str,
+        initial_dir: Option<&Path>,
     ) -> Result<Option<PathBuf>, String> {
-        Err("Native folder picker is only supported on Windows.".to_string())
+        let dialog_title = if title.is_empty() {
+            "Select library folder"
+        } else {
+            title
+        };
+
+        // 1. Try zenity (GTK / GNOME / XFCE / Cinnamon / most distros).
+        let mut zenity = Command::new("zenity");
+        zenity
+            .arg("--file-selection")
+            .arg("--directory")
+            .arg(format!("--title={dialog_title}"));
+        if let Some(dir) = initial_dir {
+            let mut dir_arg = dir.as_os_str().to_os_string();
+            dir_arg.push("/");
+            zenity.arg("--filename").arg(dir_arg);
+        }
+        match zenity.output() {
+            Ok(out) => {
+                if out.status.success() {
+                    let selected = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                    return if selected.is_empty() {
+                        Ok(None)
+                    } else {
+                        Ok(Some(PathBuf::from(selected)))
+                    };
+                }
+                // Exit code 1 means user cancelled.
+                if out.status.code() == Some(1) {
+                    return Ok(None);
+                }
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(format!("Failed to launch zenity: {err}")),
+        }
+
+        // 2. Fallback to kdialog (KDE Plasma).
+        let mut kdialog = Command::new("kdialog");
+        kdialog
+            .arg("--getexistingdirectory")
+            .arg(
+                initial_dir
+                    .map(|p| p.to_path_buf())
+                    .unwrap_or_else(|| PathBuf::from(".")),
+            )
+            .arg("--title")
+            .arg(dialog_title);
+        match kdialog.output() {
+            Ok(out) => {
+                if out.status.success() {
+                    let selected = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                    return if selected.is_empty() {
+                        Ok(None)
+                    } else {
+                        Ok(Some(PathBuf::from(selected)))
+                    };
+                }
+                if out.status.code() == Some(1) {
+                    return Ok(None);
+                }
+                return Err(format!("kdialog exited with status {}", out.status));
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(format!("Failed to launch kdialog: {err}")),
+        }
+
+        Err(
+            "No native folder dialog found. Install `zenity` or `kdialog`, or enter the folder path manually."
+                .to_string(),
+        )
     }
 
-    pub fn reveal_in_file_manager(_path: &Path) -> Result<(), String> {
-        Err("Revealing files in Explorer is only supported on Windows.".to_string())
+    pub fn reveal_in_file_manager(path: &Path) -> Result<(), String> {
+        let target = if path.is_dir() {
+            path
+        } else {
+            path.parent().unwrap_or(path)
+        };
+        Command::new("xdg-open")
+            .arg(target)
+            .spawn()
+            .map(|_| ())
+            .map_err(|err| format!("Failed to launch xdg-open: {err}"))
     }
 }
 

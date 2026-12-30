@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Audionia Sync
+GenericName=Audionia Tailscale Companion
+Comment=Tailscale-connected desktop library server and companion for Audionia
+Exec=audionia-tailscale-desktop
+Icon=audionia
+Terminal=false
+Categories=AudioVideo;Audio;Network;Office;
+Keywords=ebook;audiobook;tailscale;sync;reader;player;
+StartupWMClass=audionia-tailscale-desktop

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Audionia
+GenericName=Ebook Reader & Audiobook Player
+Comment=Offline-first ebook reader and audiobook player with audio/text synchronization
+Exec=audionia-desktop
+Icon=audionia
+Terminal=false
+Categories=AudioVideo;Audio;Education;Office;Literature;
+Keywords=ebook;audiobook;epub;fb2;pdf;mp3;m4b;reader;player;
+StartupWMClass=audionia-desktop

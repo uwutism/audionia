@@ -22,6 +22,6 @@ pkgbase = audionia
 	optdepends = xdg-utils: reveal books in file manager
 	optdepends = tailscale: connect Audionia Sync across devices
 	source = audionia-0.1.0.tar.gz::https://github.com/uwutism/audionia/archive/refs/tags/v0.1.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 46eadf346e4b07222b344bbf529aab7720b0d136586e11d13d40865d8cbade14
 
 pkgname = audionia

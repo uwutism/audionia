@@ -4,7 +4,7 @@ The ready-to-push AUR package lives in `packaging/aur/audionia/`.
 
 ## Prerequisites
 
-1. **Make `uwutism/audionia` public** on GitHub so `aur.archlinux.org` users and `makepkg` can download `v0.1.0.tar.gz`.
+1. **Repository is public** at https://github.com/uwutism/audionia so `makepkg` can fetch `v0.1.0.tar.gz`.
 2. **Generate and register an AUR SSH key** (if you don't have one yet):
    ```bash
    ssh-keygen -t ed25519 -f ~/.ssh/aur -C "audionia-aur"

@@ -1,0 +1,495 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiLibraryRootItem } from "../types.slint";
+import { AudioniaButton, FilterChip, SettingsRow } from "../components/common.slint";
+
+component SectionCard inherits Rectangle {
+    in property <string> title;
+    in property <string> description: "";
+
+    background: Theme.surface;
+    border-radius: Theme.radius_lg;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 8px;
+
+        Text {
+            text: root.title;
+            color: Theme.text_primary;
+            font-size: Theme.text_lg;
+            font-weight: 600;
+        }
+        if root.description != "" : Text {
+            text: root.description;
+            color: Theme.text_secondary;
+            font-size: Theme.text_sm;
+            wrap: word-wrap;
+        }
+
+        @children
+    }
+}
+
+export component SettingsView inherits Flickable {
+    content-width: root.width;
+    // 0 = English, 1 = Russian
+    in-out property <int> language_index: 0;
+    // 0 = System, 1 = Light, 2 = Dark
+    in-out property <int> theme_mode_index: 0;
+    // 0 = System, 1 = Normal, 2 = Reduced
+    in-out property <int> motion_pref_index: 0;
+    // Reader defaults: 0 = Light, 1 = Dark, 2 = Sepia
+    in-out property <int> reader_theme_index: 0;
+    in-out property <float> reader_font_size: 18.0;
+    // Audio defaults
+    in-out property <float> default_audio_speed: 1.0;
+    in-out property <bool> pause_on_disconnect: true;
+    // Sync defaults
+    in-out property <bool> auto_sync_on_import: false;
+    in-out property <bool> auto_scroll_while_listening: true;
+
+    in property <[UiLibraryRootItem]> library_roots;
+    in-out property <string> new_root_path;
+    in property <string> root_feedback: "";
+    in property <bool> is_scanning: false;
+    in property <float> scan_progress: 0.0;
+    in property <string> scan_status_label: "";
+    in property <string> bookmarks_feedback: "";
+    in property <string> data_dir_label: "";
+    in property <bool> is_mobile: false;
+
+    callback language_changed(int);
+    callback theme_mode_changed(int);
+    callback motion_pref_changed(int);
+    callback reader_theme_changed(int);
+    callback reader_font_size_changed(float);
+    callback default_audio_speed_changed(float);
+    callback pause_on_disconnect_changed(bool);
+    callback auto_sync_on_import_changed(bool);
+    callback auto_scroll_changed(bool);
+    callback browse_library_folder();
+    callback add_library_root(string);
+    callback remove_library_root(string);
+    callback open_root_location(string);
+    callback rescan_library();
+    callback cancel_scan();
+    callback export_bookmarks();
+    callback import_bookmarks();
+
+    VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 20px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: Strings.nav_settings;
+                color: Theme.text_primary;
+                font-size: Theme.text_xl;
+                font-weight: 700;
+            }
+            Text {
+                text: Strings.settings_subtitle;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+        }
+
+        // Appearance & Motion
+        SectionCard {
+            title: Strings.settings_appearance;
+
+            SettingsRow {
+                title: Strings.settings_language;
+                subtitle: Strings.settings_language_subtitle;
+                FilterChip {
+                    label: "English";
+                    active: root.language_index == 0;
+                    clicked => { root.language_index = 0; root.language_changed(0); }
+                }
+                FilterChip {
+                    label: "Русский";
+                    active: root.language_index == 1;
+                    clicked => { root.language_index = 1; root.language_changed(1); }
+                }
+            }
+
+            SettingsRow {
+                title: Strings.settings_theme_mode;
+                subtitle: Strings.settings_theme_subtitle;
+                FilterChip {
+                    label: Strings.theme_system;
+                    active: root.theme_mode_index == 0;
+                    clicked => { root.theme_mode_index = 0; root.theme_mode_changed(0); }
+                }
+                FilterChip {
+                    label: Strings.theme_light;
+                    active: root.theme_mode_index == 1;
+                    clicked => { root.theme_mode_index = 1; root.theme_mode_changed(1); }
+                }
+                FilterChip {
+                    label: Strings.theme_dark;
+                    active: root.theme_mode_index == 2;
+                    clicked => { root.theme_mode_index = 2; root.theme_mode_changed(2); }
+                }
+            }
+
+            SettingsRow {
+                title: Strings.settings_motion;
+                subtitle: Strings.settings_motion_subtitle;
+                show_divider: false;
+                FilterChip {
+                    label: Strings.theme_system;
+                    active: root.motion_pref_index == 0;
+                    clicked => { root.motion_pref_index = 0; root.motion_pref_changed(0); }
+                }
+                FilterChip {
+                    label: Strings.settings_motion_normal;
+                    active: root.motion_pref_index == 1;
+                    clicked => { root.motion_pref_index = 1; root.motion_pref_changed(1); }
+                }
+                FilterChip {
+                    label: Strings.settings_motion_reduced;
+                    active: root.motion_pref_index == 2;
+                    clicked => { root.motion_pref_index = 2; root.motion_pref_changed(2); }
+                }
+            }
+        }
+
+        // Library directories
+        SectionCard {
+            title: Strings.settings_folders;
+            description: Strings.settings_folders_desc;
+
+            HorizontalLayout {
+                spacing: 8px;
+                padding-top: 6px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 40px;
+                    border-radius: Theme.radius_md;
+                    background: Theme.bg;
+                    border-width: 1px;
+                    border-color: path_input.has-focus ? Theme.accent : Theme.border;
+                    clip: true;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            if root.new_root_path == "" : Text {
+                                text: Strings.settings_folder_placeholder;
+                                color: Theme.text_secondary;
+                                font-size: Theme.text_base;
+                                vertical-alignment: center;
+                                width: parent.width;
+                                height: parent.height;
+                                overflow: elide;
+                            }
+                            path_input := TextInput {
+                                text <=> root.new_root_path;
+                                color: Theme.text_primary;
+                                font-size: Theme.text_base;
+                                vertical-alignment: center;
+                                single-line: true;
+                                width: parent.width;
+                                height: parent.height;
+                                accepted => { root.add_library_root(root.new_root_path); }
+                            }
+                        }
+                    }
+                }
+
+                AudioniaButton {
+                    text: Strings.settings_browse;
+                    clicked => { root.browse_library_folder(); }
+                }
+
+                AudioniaButton {
+                    text: Strings.settings_add_folder;
+                    primary: true;
+                    clicked => { root.add_library_root(root.new_root_path); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                padding-top: 4px;
+
+                AudioniaButton {
+                    text: root.is_scanning ? Strings.settings_scanning : Strings.settings_rescan;
+                    enabled: !root.is_scanning && root.library_roots.length > 0;
+                    clicked => { root.rescan_library(); }
+                }
+
+                if root.is_scanning : AudioniaButton {
+                    text: Strings.settings_cancel_scan;
+                    danger: true;
+                    compact: true;
+                    clicked => { root.cancel_scan(); }
+                }
+
+                if root.scan_status_label != "" : Text {
+                    text: root.scan_status_label;
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_sm;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+
+            if root.is_scanning : Rectangle {
+                height: 4px;
+                border-radius: 2px;
+                background: Theme.border;
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width * Math.max(0.0, Math.min(1.0, root.scan_progress));
+                    height: parent.height;
+                    border-radius: 2px;
+                    background: Theme.accent;
+                }
+            }
+
+            if root.root_feedback != "" : Text {
+                text: root.root_feedback;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+
+            if root.library_roots.length == 0 : Text {
+                text: Strings.settings_no_folders;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+            }
+
+            for r in root.library_roots : Rectangle {
+                background: Theme.bg;
+                border-radius: Theme.radius_md;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                HorizontalLayout {
+                    padding: 12px;
+                    spacing: 12px;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text {
+                            text: r.display_name;
+                            color: Theme.text_primary;
+                            font-size: Theme.text_base;
+                            font-weight: 600;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: r.path;
+                            color: Theme.text_secondary;
+                            font-size: Theme.text_xs;
+                            overflow: elide;
+                        }
+                    }
+
+                    AudioniaButton {
+                        text: Strings.open;
+                        compact: true;
+                        clicked => { root.open_root_location(r.path); }
+                    }
+
+                    AudioniaButton {
+                        text: Strings.remove;
+                        danger: true;
+                        compact: true;
+                        clicked => { root.remove_library_root(r.id); }
+                    }
+                }
+            }
+        }
+
+        // Reader defaults
+        SectionCard {
+            title: Strings.settings_reader_defaults;
+
+            SettingsRow {
+                title: Strings.settings_default_page_theme;
+                FilterChip {
+                    label: Strings.theme_light;
+                    active: root.reader_theme_index == 0;
+                    clicked => { root.reader_theme_index = 0; root.reader_theme_changed(0); }
+                }
+                FilterChip {
+                    label: Strings.theme_dark;
+                    active: root.reader_theme_index == 1;
+                    clicked => { root.reader_theme_index = 1; root.reader_theme_changed(1); }
+                }
+                FilterChip {
+                    label: Strings.theme_sepia;
+                    active: root.reader_theme_index == 2;
+                    clicked => { root.reader_theme_index = 2; root.reader_theme_changed(2); }
+                }
+            }
+
+            SettingsRow {
+                title: Strings.settings_default_font_size;
+                subtitle: "\{Math.round(root.reader_font_size)} px";
+                show_divider: false;
+                AudioniaButton {
+                    text: "A-";
+                    compact: true;
+                    clicked => {
+                        root.reader_font_size = max(13.0, root.reader_font_size - 1.0);
+                        root.reader_font_size_changed(root.reader_font_size);
+                    }
+                }
+                AudioniaButton {
+                    text: "A+";
+                    compact: true;
+                    clicked => {
+                        root.reader_font_size = min(30.0, root.reader_font_size + 1.0);
+                        root.reader_font_size_changed(root.reader_font_size);
+                    }
+                }
+            }
+        }
+
+        // Audio defaults
+        SectionCard {
+            title: Strings.settings_audio_defaults;
+
+            SettingsRow {
+                title: Strings.settings_default_speed;
+                FilterChip {
+                    label: "1.0x";
+                    active: root.default_audio_speed == 1.0;
+                    clicked => { root.default_audio_speed = 1.0; root.default_audio_speed_changed(1.0); }
+                }
+                FilterChip {
+                    label: "1.25x";
+                    active: root.default_audio_speed == 1.25;
+                    clicked => { root.default_audio_speed = 1.25; root.default_audio_speed_changed(1.25); }
+                }
+                FilterChip {
+                    label: "1.5x";
+                    active: root.default_audio_speed == 1.5;
+                    clicked => { root.default_audio_speed = 1.5; root.default_audio_speed_changed(1.5); }
+                }
+            }
+
+            SettingsRow {
+                title: Strings.settings_pause_disconnect;
+                show_divider: false;
+                FilterChip {
+                    label: root.pause_on_disconnect ? Strings.on_label : Strings.off_label;
+                    active: root.pause_on_disconnect;
+                    clicked => {
+                        root.pause_on_disconnect = !root.pause_on_disconnect;
+                        root.pause_on_disconnect_changed(root.pause_on_disconnect);
+                    }
+                }
+            }
+        }
+
+        // Sync defaults
+        SectionCard {
+            title: Strings.settings_sync_title;
+
+            SettingsRow {
+                title: Strings.settings_auto_sync;
+                subtitle: Strings.settings_auto_sync_subtitle;
+                FilterChip {
+                    label: root.auto_sync_on_import ? Strings.on_label : Strings.off_label;
+                    active: root.auto_sync_on_import;
+                    clicked => {
+                        root.auto_sync_on_import = !root.auto_sync_on_import;
+                        root.auto_sync_on_import_changed(root.auto_sync_on_import);
+                    }
+                }
+            }
+
+            SettingsRow {
+                title: Strings.settings_auto_scroll;
+                subtitle: Strings.settings_auto_scroll_subtitle;
+                show_divider: false;
+                FilterChip {
+                    label: root.auto_scroll_while_listening ? Strings.on_label : Strings.off_label;
+                    active: root.auto_scroll_while_listening;
+                    clicked => {
+                        root.auto_scroll_while_listening = !root.auto_scroll_while_listening;
+                        root.auto_scroll_changed(root.auto_scroll_while_listening);
+                    }
+                }
+            }
+        }
+
+        // Bookmarks JSON export/import
+        SectionCard {
+            title: Strings.settings_bookmarks_title;
+            description: Strings.settings_bookmarks_subtitle;
+
+            HorizontalLayout {
+                spacing: 8px;
+                padding-top: 4px;
+                alignment: start;
+
+                AudioniaButton {
+                    text: Strings.settings_export_bookmarks;
+                    clicked => { root.export_bookmarks(); }
+                }
+                AudioniaButton {
+                    text: Strings.settings_import_bookmarks;
+                    clicked => { root.import_bookmarks(); }
+                }
+            }
+
+            if root.bookmarks_feedback != "" : Text {
+                text: root.bookmarks_feedback;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+        }
+
+        // Local storage & About
+        SectionCard {
+            title: Strings.settings_storage_about;
+
+            SettingsRow {
+                title: Strings.settings_data_dir;
+                subtitle: root.data_dir_label != "" ? root.data_dir_label : Strings.settings_not_initialized;
+            }
+
+            SettingsRow {
+                title: Strings.app_name;
+                subtitle: Strings.settings_about_subtitle;
+                show_divider: false;
+                Text {
+                    text: "v0.1.0";
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_sm;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: Strings.settings_shortcuts_hint;
+                color: Theme.text_secondary;
+                font-size: Theme.text_xs;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

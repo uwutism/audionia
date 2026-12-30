@@ -1,0 +1,553 @@
+{
+    "timestamp_utc":  "2026-12-24T08:41:51Z",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "cpu_name":  "AMD Ryzen 5 7500F 6-Core Processor",
+                        "cpu_cores":  6,
+                        "cpu_threads":  12,
+                        "total_ram_gb":  31.6,
+                        "ffmpeg_path":  "D:\\AI\\tools\\ffmpeg-master-latest-win64-gpl\\bin\\ffmpeg.exe",
+                        "python_path":  "C:\\Users\\alex-\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
+                    },
+    "whisper":  {
+                    "release_tag":  "b5907",
+                    "asset_name":  "whisper-bin-x64.zip",
+                    "asset_bytes":  9168428,
+                    "binary_path":  "F:\\Audionia\\benchmarks\\cache\\whisper\\Release\\whisper-cli.exe",
+                    "backend":  "CPU",
+                    "threads":  4
+                },
+    "model":  {
+                  "name":  "ggml-tiny.bin",
+                  "quantization":  "f16 (ggml standard unquantized tiny)",
+                  "size_bytes":  77691713,
+                  "size_mb":  74.09,
+                  "source_url":  "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin",
+                  "license":  "MIT"
+              },
+    "timestamp_note":  "Timestamps in whisper.cpp -oj output are ASR segment timestamps (offsets.from / offsets.to in ms), NOT word-level forced alignment.",
+    "runs":  [
+                 {
+                     "id":  "en_short_en",
+                     "fixture":  "en_short",
+                     "voice":  "Microsoft Zira Desktop",
+                     "requested_language":  "en",
+                     "expected_language":  "en",
+                     "detected_language":  "en",
+                     "auto_detect_log":  null,
+                     "exit_code":  0,
+                     "audio_duration_s":  14.042,
+                     "wall_clock_s":  0.9768,
+                     "rtf":  0.0696,
+                     "peak_ram_mb":  193.31,
+                     "reference_word_count":  35,
+                     "hypothesis_word_count":  35,
+                     "jaccard_similarity":  0.9375,
+                     "wer":  0.0286,
+                     "word_accuracy_approx":  0.9714,
+                     "levenshtein_edits":  1,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.9375,
+                                       "wer":  0.0286,
+                                       "word_accuracy_approx":  0.9714,
+                                       "levenshtein_edits":  1
+                                   },
+                     "hypothesis_text":  "In the autumn of 1984, Dr. Eleanor Vance arrived at the Coastal Observatory before dawn. 12 brass instruments stood silent on the oak table, waiting for the tide chart and the morning telegraph from London.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  2,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "en",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  6080,
+                                                                        "duration_ms":  6080,
+                                                                        "text":  "In the autumn of 1984, Dr. Eleanor Vance arrived at the Coastal Observatory before dawn."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  6800,
+                                                                        "to_ms":  13280,
+                                                                        "duration_ms":  6480,
+                                                                        "text":  "12 brass instruments stood silent on the oak table, waiting for the tide chart and the morning telegraph from London."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 },
+                 {
+                     "id":  "en_long_en",
+                     "fixture":  "en_long",
+                     "voice":  "Microsoft Zira Desktop",
+                     "requested_language":  "en",
+                     "expected_language":  "en",
+                     "detected_language":  "en",
+                     "auto_detect_log":  null,
+                     "exit_code":  0,
+                     "audio_duration_s":  56.559,
+                     "wall_clock_s":  2.6629,
+                     "rtf":  0.0471,
+                     "peak_ram_mb":  245.16,
+                     "reference_word_count":  154,
+                     "hypothesis_word_count":  155,
+                     "jaccard_similarity":  0.9076,
+                     "wer":  0.039,
+                     "word_accuracy_approx":  0.961,
+                     "levenshtein_edits":  6,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.9076,
+                                       "wer":  0.039,
+                                       "word_accuracy_approx":  0.961,
+                                       "levenshtein_edits":  6
+                                   },
+                     "hypothesis_text":  "Chapter 1. The lantern swung gently above the harbor wall as Dr. Eleanor Vance checked her pocket watch against the station clock. It was passed 11 in the evening of October 14, 1984, and the ferry from the mainland had already drifted out of sight behind the fog bank. Inside the reading room, shelves of leather logbooks lined the northern wall from floor to ceiling. Each volume recorded wind speed, barometric pressure, and the names of the vessels that had anchored safely during the winter storms. Eleanor opened the ledger for 1952 and traced a pencil line beneath the final entry. Tomorrow morning she would meet the local archivist, Mr. Graham, to compare her notes with the maritime maps stored in the cellar. Until then, there was only the steady hum of the short wave radio, the rattle of rain against the glass, and the distant bell boole marking the narrow channel out to sea.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  10,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "en",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  6240,
+                                                                        "duration_ms":  6240,
+                                                                        "text":  "Chapter 1. The lantern swung gently above the harbor wall as Dr. Eleanor Vance checked her pocket"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  6240,
+                                                                        "to_ms":  13600,
+                                                                        "duration_ms":  7360,
+                                                                        "text":  "watch against the station clock. It was passed 11 in the evening of October 14, 1984,"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  13600,
+                                                                        "to_ms":  17760,
+                                                                        "duration_ms":  4160,
+                                                                        "text":  "and the ferry from the mainland had already drifted out of sight behind the fog bank."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  18640,
+                                                                        "to_ms":  24000,
+                                                                        "duration_ms":  5360,
+                                                                        "text":  "Inside the reading room, shelves of leather logbooks lined the northern wall from floor to ceiling."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  24800,
+                                                                        "to_ms":  29600,
+                                                                        "duration_ms":  4800,
+                                                                        "text":  "Each volume recorded wind speed, barometric pressure, and the names of the vessels that had"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  29600,
+                                                                        "to_ms":  35680,
+                                                                        "duration_ms":  6080,
+                                                                        "text":  "anchored safely during the winter storms. Eleanor opened the ledger for 1952 and traced"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  35680,
+                                                                        "to_ms":  41280,
+                                                                        "duration_ms":  5600,
+                                                                        "text":  "a pencil line beneath the final entry. Tomorrow morning she would meet the local archivist,"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  41280,
+                                                                        "to_ms":  45520,
+                                                                        "duration_ms":  4240,
+                                                                        "text":  "Mr. Graham, to compare her notes with the maritime maps stored in the cellar."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  46400,
+                                                                        "to_ms":  51360,
+                                                                        "duration_ms":  4960,
+                                                                        "text":  "Until then, there was only the steady hum of the short wave radio, the rattle of rain"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  51360,
+                                                                        "to_ms":  55680,
+                                                                        "duration_ms":  4320,
+                                                                        "text":  "against the glass, and the distant bell boole marking the narrow channel out to sea."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 },
+                 {
+                     "id":  "ru_short_ru",
+                     "fixture":  "ru_short",
+                     "voice":  "Microsoft Irina Desktop",
+                     "requested_language":  "ru",
+                     "expected_language":  "ru",
+                     "detected_language":  "ru",
+                     "auto_detect_log":  null,
+                     "exit_code":  0,
+                     "audio_duration_s":  17.751,
+                     "wall_clock_s":  0.8698,
+                     "rtf":  0.049,
+                     "peak_ram_mb":  195.12,
+                     "reference_word_count":  29,
+                     "hypothesis_word_count":  32,
+                     "jaccard_similarity":  0.6667,
+                     "wer":  0.2759,
+                     "word_accuracy_approx":  0.7241,
+                     "levenshtein_edits":  8,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.6667,
+                                       "wer":  0.2759,
+                                       "word_accuracy_approx":  0.7241,
+                                       "levenshtein_edits":  8
+                                   },
+                     "hypothesis_text":  "В тихом осеньнем саду ещё горели последние желты и листия. В 1,984 году доктор Соколов записал в Дневник 12 коротких наблюдений о погоде, в времени и ночном небе над старым городом.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  3,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "ru",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  4800,
+                                                                        "duration_ms":  4800,
+                                                                        "text":  "В тихом осеньнем саду ещё горели последние желты и листия."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  5200,
+                                                                        "to_ms":  13960,
+                                                                        "duration_ms":  8760,
+                                                                        "text":  "В 1,984 году доктор Соколов записал в Дневник 12 коротких наблюдений о погоде,"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  13960,
+                                                                        "to_ms":  17200,
+                                                                        "duration_ms":  3240,
+                                                                        "text":  "в времени и ночном небе над старым городом."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 },
+                 {
+                     "id":  "ru_long_ru",
+                     "fixture":  "ru_long",
+                     "voice":  "Microsoft Irina Desktop",
+                     "requested_language":  "ru",
+                     "expected_language":  "ru",
+                     "detected_language":  "ru",
+                     "auto_detect_log":  null,
+                     "exit_code":  0,
+                     "audio_duration_s":  71.878,
+                     "wall_clock_s":  3.5246,
+                     "rtf":  0.049,
+                     "peak_ram_mb":  295.6,
+                     "reference_word_count":  126,
+                     "hypothesis_word_count":  125,
+                     "jaccard_similarity":  0.5912,
+                     "wer":  0.2778,
+                     "word_accuracy_approx":  0.7222,
+                     "levenshtein_edits":  35,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.6391,
+                                       "wer":  0.246,
+                                       "word_accuracy_approx":  0.754,
+                                       "levenshtein_edits":  31
+                                   },
+                     "hypothesis_text":  "Глава первое. Поезд остановился на маленькой станции ровно в 7 часов утра, когда надлесом еще стоял легкий туман. Профессор Морозов вышел на пустую платформу, поправил теплый шаров и посмотрел на старые часы над деревянным входом в вокзал. В библиотеке на краю площади хранились редкие книги, карты и письма прошлого века. Наждая утра смотритель открывал высокие окна, чтобы править ридзал, и аккуратно раскладывал свежие тетради надлинным столе упечи. В 1,960-8 году здесь нашли забыты отласть сточенными отметками северных рек и горных перевалов. Днем ветер разогнал облака, и солнце осветила крыши домов. Морозов медленношел по узкой улицы, слушая далекие звон колокола и шаги прохожих. Он знал, что вечером ему снова предстоит долгая работа над переводами и чтением старых рук и письей присвете на стольной лампы.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  20,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "ru",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  1840,
+                                                                        "duration_ms":  1840,
+                                                                        "text":  "Глава первое."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  1840,
+                                                                        "to_ms":  7400,
+                                                                        "duration_ms":  5560,
+                                                                        "text":  "Поезд остановился на маленькой станции ровно в 7 часов утра, когда"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  7400,
+                                                                        "to_ms":  11040,
+                                                                        "duration_ms":  3640,
+                                                                        "text":  "надлесом еще стоял легкий туман."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  11040,
+                                                                        "to_ms":  15640,
+                                                                        "duration_ms":  4600,
+                                                                        "text":  "Профессор Морозов вышел на пустую платформу, поправил теплый"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  15640,
+                                                                        "to_ms":  19680,
+                                                                        "duration_ms":  4040,
+                                                                        "text":  "шаров и посмотрел на старые часы над деревянным входом"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  19680,
+                                                                        "to_ms":  20680,
+                                                                        "duration_ms":  1000,
+                                                                        "text":  "в вокзал."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  20680,
+                                                                        "to_ms":  25480,
+                                                                        "duration_ms":  4800,
+                                                                        "text":  "В библиотеке на краю площади хранились редкие книги,"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  25480,
+                                                                        "to_ms":  28720,
+                                                                        "duration_ms":  3240,
+                                                                        "text":  "карты и письма прошлого века."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  28720,
+                                                                        "to_ms":  32480,
+                                                                        "duration_ms":  3760,
+                                                                        "text":  "Наждая утра смотритель открывал высокие окна, чтобы"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  32480,
+                                                                        "to_ms":  36800,
+                                                                        "duration_ms":  4320,
+                                                                        "text":  "править ридзал, и аккуратно раскладывал свежие тетради"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  36800,
+                                                                        "to_ms":  39000,
+                                                                        "duration_ms":  2200,
+                                                                        "text":  "надлинным столе упечи."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  39000,
+                                                                        "to_ms":  45080,
+                                                                        "duration_ms":  6080,
+                                                                        "text":  "В 1,960-8 году здесь нашли забыты отласть сточенными"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  45080,
+                                                                        "to_ms":  49240,
+                                                                        "duration_ms":  4160,
+                                                                        "text":  "отметками северных рек и горных перевалов."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  49240,
+                                                                        "to_ms":  53200,
+                                                                        "duration_ms":  3960,
+                                                                        "text":  "Днем ветер разогнал облака, и солнце осветила крыши"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  53200,
+                                                                        "to_ms":  54200,
+                                                                        "duration_ms":  1000,
+                                                                        "text":  "домов."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  54200,
+                                                                        "to_ms":  58680,
+                                                                        "duration_ms":  4480,
+                                                                        "text":  "Морозов медленношел по узкой улицы, слушая далекие"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  58680,
+                                                                        "to_ms":  61680,
+                                                                        "duration_ms":  3000,
+                                                                        "text":  "звон колокола и шаги прохожих."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  61680,
+                                                                        "to_ms":  65640,
+                                                                        "duration_ms":  3960,
+                                                                        "text":  "Он знал, что вечером ему снова предстоит долгая"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  65640,
+                                                                        "to_ms":  69120,
+                                                                        "duration_ms":  3480,
+                                                                        "text":  "работа над переводами и чтением старых рук и письей"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  69120,
+                                                                        "to_ms":  71120,
+                                                                        "duration_ms":  2000,
+                                                                        "text":  "присвете на стольной лампы."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 },
+                 {
+                     "id":  "en_short_auto",
+                     "fixture":  "en_short",
+                     "voice":  "Microsoft Zira Desktop",
+                     "requested_language":  "auto",
+                     "expected_language":  "en",
+                     "detected_language":  "en",
+                     "auto_detect_log":  "whisper_full_with_state: auto-detected language: en (p = 0.998730)",
+                     "exit_code":  0,
+                     "audio_duration_s":  14.042,
+                     "wall_clock_s":  0.9082,
+                     "rtf":  0.0647,
+                     "peak_ram_mb":  193.24,
+                     "reference_word_count":  35,
+                     "hypothesis_word_count":  35,
+                     "jaccard_similarity":  0.9375,
+                     "wer":  0.0286,
+                     "word_accuracy_approx":  0.9714,
+                     "levenshtein_edits":  1,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.9375,
+                                       "wer":  0.0286,
+                                       "word_accuracy_approx":  0.9714,
+                                       "levenshtein_edits":  1
+                                   },
+                     "hypothesis_text":  "In the autumn of 1984, Dr. Eleanor Vance arrived at the Coastal Observatory before dawn. 12 brass instruments stood silent on the oak table, waiting for the tide chart and the morning telegraph from London.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  2,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "en",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  6080,
+                                                                        "duration_ms":  6080,
+                                                                        "text":  "In the autumn of 1984, Dr. Eleanor Vance arrived at the Coastal Observatory before dawn."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  6800,
+                                                                        "to_ms":  13280,
+                                                                        "duration_ms":  6480,
+                                                                        "text":  "12 brass instruments stood silent on the oak table, waiting for the tide chart and the morning telegraph from London."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 },
+                 {
+                     "id":  "ru_short_auto",
+                     "fixture":  "ru_short",
+                     "voice":  "Microsoft Irina Desktop",
+                     "requested_language":  "auto",
+                     "expected_language":  "ru",
+                     "detected_language":  "ru",
+                     "auto_detect_log":  "whisper_full_with_state: auto-detected language: ru (p = 0.991475)",
+                     "exit_code":  0,
+                     "audio_duration_s":  17.751,
+                     "wall_clock_s":  1.0612,
+                     "rtf":  0.0598,
+                     "peak_ram_mb":  194.17,
+                     "reference_word_count":  29,
+                     "hypothesis_word_count":  32,
+                     "jaccard_similarity":  0.6667,
+                     "wer":  0.2759,
+                     "word_accuracy_approx":  0.7241,
+                     "levenshtein_edits":  8,
+                     "yo_folded":  {
+                                       "jaccard_similarity":  0.6667,
+                                       "wer":  0.2759,
+                                       "word_accuracy_approx":  0.7241,
+                                       "levenshtein_edits":  8
+                                   },
+                     "hypothesis_text":  "В тихом осеньнем саду ещё горели последние желты и листия. В 1,984 году доктор Соколов записал в Дневник 12 коротких наблюдений о погоде, в времени и ночном небе над старым городом.",
+                     "timestamp_granularity":  "asr_segment_only",
+                     "audionia_schema_check":  {
+                                                   "compatible":  true,
+                                                   "errors":  [
+
+                                                              ],
+                                                   "segment_count":  3,
+                                                   "has_per_segment_confidence":  false,
+                                                   "has_result_language":  true,
+                                                   "detected_language":  "ru",
+                                                   "segments":  [
+                                                                    {
+                                                                        "from_ms":  0,
+                                                                        "to_ms":  4800,
+                                                                        "duration_ms":  4800,
+                                                                        "text":  "В тихом осеньнем саду ещё горели последние желты и листия."
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  5200,
+                                                                        "to_ms":  13960,
+                                                                        "duration_ms":  8760,
+                                                                        "text":  "В 1,984 году доктор Соколов записал в Дневник 12 коротких наблюдений о погоде,"
+                                                                    },
+                                                                    {
+                                                                        "from_ms":  13960,
+                                                                        "to_ms":  17200,
+                                                                        "duration_ms":  3240,
+                                                                        "text":  "в времени и ночном небе над старым городом."
+                                                                    }
+                                                                ],
+                                                   "top_level_keys":  [
+                                                                          "model",
+                                                                          "params",
+                                                                          "result",
+                                                                          "systeminfo",
+                                                                          "transcription"
+                                                                      ]
+                                               }
+                 }
+             ]
+}

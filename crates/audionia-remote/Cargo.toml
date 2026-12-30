@@ -1,0 +1,39 @@
+[package]
+name = "audionia-remote"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Audionia Contributors"]
+description = "Tailscale-friendly pairing, library sync, and HTTP Range streaming for Audionia Sync"
+
+[features]
+default = ["client"]
+client = ["dep:reqwest"]
+server = ["dep:axum", "dep:futures-core", "dep:audionia-app"]
+
+[dependencies]
+audionia-domain = { path = "../audionia-domain" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+tracing = "0.1"
+sha2 = "0.11"
+hex = "0.4.3"
+url = "2.5.9"
+rand = "0.10"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "net", "fs", "io-util", "sync", "time"] }
+
+reqwest = { version = "0.13", default-features = false, features = ["json", "charset"], optional = true }
+axum = { version = "0.8", optional = true }
+futures-core = { version = "0.3", optional = true }
+audionia-app = { path = "../audionia-app", optional = true }
+
+[dev-dependencies]
+audionia-remote = { path = ".", features = ["server", "client"] }
+audionia-app = { path = "../audionia-app" }
+audionia-domain = { path = "../audionia-domain" }
+axum = "0.8"
+reqwest = { version = "0.13", default-features = false, features = ["json", "charset"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "fs", "io-util", "sync", "time"] }

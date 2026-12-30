@@ -1,0 +1,89 @@
+// Presentation structs mapped from audionia-app and audionia-domain.
+
+export struct UiWorkItem {
+    id: string,
+    title: string,
+    author: string,
+    series_label: string,
+    year_label: string,
+    language: string,
+    description: string,
+    has_ebook: bool,
+    has_audio: bool,
+    is_synced: bool,
+    is_favorite: bool,
+    reading_progress: float,
+    listening_progress: float,
+    reading_label: string,
+    listening_label: string,
+    cover_initials: string,
+    cover_tint: color,
+    has_cover_image: bool,
+    cover_image: image,
+}
+
+export struct UiAuthorItem {
+    id: string,
+    name: string,
+    biography: string,
+    work_count: int,
+    role_label: string,
+    initials: string,
+}
+
+export struct UiSeriesItem {
+    id: string,
+    name: string,
+    description: string,
+    work_count: int,
+}
+
+export struct UiLibraryRootItem {
+    id: string,
+    display_name: string,
+    path: string,
+    content_hint: string,
+    last_scan_label: string,
+    is_enabled: bool,
+}
+
+export struct UiEditionItem {
+    id: string,
+    kind_label: string,
+    format_label: string,
+    title: string,
+    detail_label: string,
+    narrator: string,
+}
+
+export struct UiBookmarkItem {
+    id: string,
+    label: string,
+    excerpt: string,
+    position_label: string,
+    kind_label: string,
+}
+
+export struct UiChapterItem {
+    id: string,
+    index: int,
+    title: string,
+    location_label: string,
+    is_current: bool,
+}
+
+export struct UiTextBlockItem {
+    id: string,
+    kind: string,
+    text: string,
+    is_highlighted: bool,
+}
+
+export struct UiQueueItem {
+    position: int,
+    work_id: string,
+    edition_id: string,
+    title: string,
+    author: string,
+    is_available: bool,
+}

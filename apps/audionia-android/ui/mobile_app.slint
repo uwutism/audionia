@@ -1,0 +1,929 @@
+export struct LibraryEntry {
+    title: string,
+    author: string,
+    format-label: string,
+    progress-percent: int,
+}
+
+global MobileIcons {
+    out property <string> library: "M4 5H9V19H4Z M10 5H15V19H10Z M16 6L20 5V19L16 19Z";
+    out property <string> headphones: "M4 15V12C4 7.6 7.6 4 12 4C16.4 4 20 7.6 20 12V15 M4 14H7V20H4Z M17 14H20V20H17Z";
+    out property <string> reader: "M2 6C4.5 5 8 5 12 7C16 5 19.5 5 22 6V19C19.5 18 16 18 12 20C8 18 4.5 18 2 19Z M12 7V20";
+    out property <string> settings: "M12 8C9.8 8 8 9.8 8 12C8 14.2 9.8 16 12 16C14.2 16 16 14.2 16 12C16 9.8 14.2 8 12 8Z M12 2V4 M12 20V22 M4.9 4.9L6.3 6.3 M17.7 17.7L19.1 19.1 M2 12H4 M20 12H22 M4.9 19.1L6.3 17.7 M17.7 6.3L19.1 4.9";
+    out property <string> play: "M8 5L19 12L8 19Z";
+    out property <string> pause: "M6 5H10V19H6Z M14 5H18V19H14Z";
+    out property <string> rewind: "M11 6L5 12L11 18 M19 6L13 12L19 18";
+    out property <string> forward: "M5 6L11 12L5 18 M13 6L19 12L13 18";
+    out property <string> refresh: "M21 12C21 17 17 21 12 21C7 21 3 17 3 12C3 7 7 3 12 3C15.3 3 18.2 4.8 19.8 7.5 M21 3V8H16";
+    out property <string> folder-plus: "M3 6H9L11 8H21V19H3Z M12 11V16 M9.5 13.5H14.5";
+    out property <string> sun: "M12 7C9.2 7 7 9.2 7 12C7 14.8 9.2 17 12 17C14.8 17 17 14.8 17 12C17 9.2 14.8 7 12 7Z M12 2V4 M12 20V22 M4.9 4.9L6.3 6.3 M17.7 17.7L19.1 19.1 M2 12H4 M20 12H22 M4.9 19.1L6.3 17.7 M17.7 6.3L19.1 4.9";
+    out property <string> moon: "M20 14.5C18.8 15.1 17.4 15.4 16 15.4C11.4 15.4 7.6 11.6 7.6 7C7.6 5.6 7.9 4.2 8.5 3C5.3 4.3 3 7.5 3 11.2C3 16.1 6.9 20 11.8 20C15.5 20 18.7 17.7 20 14.5Z";
+}
+
+component MobileIcon inherits Rectangle {
+    in property <string> commands;
+    in property <color> icon-color: #FFFFFF;
+    in property <bool> filled: false;
+    in property <length> icon-size: 20px;
+    in property <length> stroke-w: 1.9px;
+
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: root.commands;
+        stroke: root.filled ? transparent : root.icon-color;
+        stroke-width: root.filled ? 0px : root.stroke-w;
+        fill: root.filled ? root.icon-color : transparent;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
+}
+
+component MobileIconBtn inherits Rectangle {
+    in property <string> commands;
+    in property <bool> filled: false;
+    in property <color> bg-color: transparent;
+    in property <color> fg-color: #FFFFFF;
+    in property <color> border-col: transparent;
+    in property <length> btn-width: 44px;
+    in property <length> btn-height: 44px;
+    in property <length> icon-size: 20px;
+    in property <length> radius: 10px;
+    in property <string> badge-text: "";
+    in property <string> label: "";
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
+    width: root.btn-width;
+    height: root.btn-height;
+    border-radius: root.radius;
+    background: root.bg-color;
+    border-width: root.border-col == transparent ? 0px : 1px;
+    border-color: root.border-col;
+
+    // Single icon: mathematically dead-center
+    if root.badge-text == "" : MobileIcon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        commands: root.commands;
+        filled: root.filled;
+        icon-size: root.icon-size;
+        icon-color: root.fg-color;
+    }
+
+    if root.badge-text != "" : HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 4px;
+
+        Rectangle {
+            width: root.icon-size;
+            height: root.icon-size;
+            y: (parent.height - self.height) / 2;
+
+            MobileIcon {
+                commands: root.commands;
+                filled: root.filled;
+                icon-size: root.icon-size;
+                icon-color: root.fg-color;
+            }
+        }
+
+        Text {
+            text: root.badge-text;
+            color: root.fg-color;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component MobileApp inherits Window {
+    title: "Audionia";
+    background: root.bg-color;
+    preferred-width: 390px;
+    preferred-height: 844px;
+
+    in property <length> top-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    in-out property <bool> is-russian: false;
+    in-out property <bool> dark-mode: true;
+    in-out property <bool> reduced-motion: false;
+    in-out property <int> active-tab: 0; // 0: Library, 1: Listen, 2: Read, 3: Settings
+    in-out property <bool> is-playing: false;
+    in-out property <string> current-title: "";
+    in-out property <string> current-author: "";
+    in-out property <string> position-label: "00:00";
+    in-out property <string> duration-label: "00:00";
+    in-out property <float> playback-speed: 1.0;
+    in-out property <float> progress-ratio: 0.0;
+    in-out property <int> saf-root-count: 0;
+    in-out property <int> discovered-file-count: 0;
+    in-out property <string> status-message: "";
+    in-out property <string> reader-heading: "";
+    in-out property <string> reader-body: "";
+    in-out property <[LibraryEntry]> library-entries: [];
+
+    property <bool> is-landscape: root.width > root.height && root.width >= 540px;
+
+    callback toggle-playback();
+    callback seek-relative(int);
+    callback cycle-speed();
+    callback request-add-folder();
+    callback request-rescan();
+    callback toggle-theme();
+    callback toggle-language();
+    callback open-entry(int);
+
+    property <color> bg-color: root.dark-mode ? #141619 : #F6F4EF;
+    property <color> surface-color: root.dark-mode ? #1E2227 : #FFFFFF;
+    property <color> surface-elevated: root.dark-mode ? #262B31 : #EFECE5;
+    property <color> border-color: root.dark-mode ? #2C323A : #DEDAD0;
+    property <color> ink-primary: root.dark-mode ? #ECEAE4 : #1F2328;
+    property <color> ink-secondary: root.dark-mode ? #A1A8B3 : #5E646D;
+    property <color> accent: #2F6F62;
+    property <color> accent-soft: root.dark-mode ? #1E322E : #E3F0EC;
+    property <color> accent-ink: #FFFFFF;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        spacing: 0px;
+
+        // Status bar inset spacer
+        Rectangle {
+            height: root.top-inset;
+            background: root.surface-color;
+        }
+
+        // Top app bar
+        Rectangle {
+            height: root.is-landscape ? 46px : 54px;
+            background: root.surface-color;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 12px;
+                alignment: space-between;
+
+                VerticalLayout {
+                    alignment: center;
+                    Text {
+                        text: "Audionia";
+                        color: root.ink-primary;
+                        font-size: root.is-landscape ? 17px : 20px;
+                        font-weight: 700;
+                    }
+                }
+
+                MobileIconBtn {
+                    commands: root.dark-mode ? MobileIcons.sun : MobileIcons.moon;
+                    btn-width: 40px;
+                    btn-height: 40px;
+                    icon-size: 19px;
+                    y: (parent.height - self.height) / 2;
+                    bg-color: root.surface-elevated;
+                    fg-color: root.ink-primary;
+                    border-col: root.border-color;
+                    label: root.dark-mode ? (root.is-russian ? "Светлая тема" : "Light theme") : (root.is-russian ? "Тёмная тема" : "Dark theme");
+                    clicked => { root.toggle-theme(); }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: root.border-color;
+        }
+
+        // Main adaptive content area (side icon rail on landscape)
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 0px;
+
+            if root.is-landscape : Rectangle {
+                width: 64px;
+                background: root.surface-color;
+
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    height: parent.height;
+                    background: root.border-color;
+                }
+
+                VerticalLayout {
+                    padding-top: 10px;
+                    spacing: 8px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        alignment: center;
+                        MobileIconBtn {
+                            commands: MobileIcons.library;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 0 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Библиотека" : "Library";
+                            clicked => { root.active-tab = 0; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        MobileIconBtn {
+                            commands: MobileIcons.headphones;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 1 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Слушать" : "Listen";
+                            clicked => { root.active-tab = 1; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        MobileIconBtn {
+                            commands: MobileIcons.reader;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 2 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Читать" : "Read";
+                            clicked => { root.active-tab = 2; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        MobileIconBtn {
+                            commands: MobileIcons.settings;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 3 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Настройки" : "Settings";
+                            clicked => { root.active-tab = 3; }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: root.bg-color;
+                clip: true;
+
+                // Tab 0: Library
+                if root.active-tab == 0 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 12px;
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: 12px;
+                        background: root.surface-color;
+                        border-width: 1px;
+                        border-color: root.border-color;
+
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 10px;
+                            spacing: 8px;
+                            alignment: space-between;
+
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+                                Text {
+                                    text: root.status-message != ""
+                                        ? root.status-message
+                                        : (root.is-russian ? "Локальная библиотека" : "Local library");
+                                    color: root.ink-primary;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: root.is-russian
+                                        ? ("Папок: " + root.saf-root-count + ", файлов: " + root.discovered-file-count)
+                                        : (root.saf-root-count + " folders, " + root.discovered-file-count + " files");
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                }
+                            }
+
+                            MobileIconBtn {
+                                commands: MobileIcons.folder-plus;
+                                btn-width: 40px;
+                                btn-height: 40px;
+                                icon-size: 19px;
+                                y: (parent.height - self.height) / 2;
+                                bg-color: root.accent;
+                                fg-color: root.accent-ink;
+                                label: root.is-russian ? "Добавить папку" : "Add Folder";
+                                clicked => { root.request-add-folder(); }
+                            }
+
+                            MobileIconBtn {
+                                commands: MobileIcons.refresh;
+                                btn-width: 40px;
+                                btn-height: 40px;
+                                icon-size: 19px;
+                                y: (parent.height - self.height) / 2;
+                                bg-color: root.surface-elevated;
+                                fg-color: root.ink-primary;
+                                border-col: root.border-color;
+                                label: root.is-russian ? "Обновить" : "Rescan";
+                                clicked => { root.request-rescan(); }
+                            }
+                        }
+                    }
+
+                    if root.library-entries.length == 0 : Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 14px;
+                        background: root.surface-color;
+                        border-width: 1px;
+                        border-color: root.border-color;
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            padding: 24px;
+
+                            Text {
+                                text: root.is-russian ? "Ваша библиотека пуста" : "Your library is empty";
+                                color: root.ink-primary;
+                                font-size: 16px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: root.is-russian
+                                    ? "Выберите папку с файлами EPUB, FB2, PDF, TXT, MP3, M4B, M4A, FLAC, OGG или OPUS."
+                                    : "Select a folder with EPUB, FB2, PDF, TXT, MP3, M4B, M4A, FLAC, OGG, or OPUS files.";
+                                color: root.ink-secondary;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                MobileIconBtn {
+                                    commands: MobileIcons.folder-plus;
+                                    btn-width: 56px;
+                                    btn-height: 44px;
+                                    radius: 12px;
+                                    bg-color: root.accent;
+                                    fg-color: root.accent-ink;
+                                    label: root.is-russian ? "Добавить папку" : "Add Folder";
+                                    clicked => { root.request-add-folder(); }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.library-entries.length > 0 : Flickable {
+                        vertical-stretch: 1;
+                        content-width: self.width;
+                        content-height: entries-col.preferred-height;
+
+                        entries-col := VerticalLayout {
+                            spacing: 8px;
+                            padding-bottom: 12px;
+
+                            for entry[idx] in root.library-entries : Rectangle {
+                                height: 68px;
+                                border-radius: 12px;
+                                background: root.surface-color;
+                                border-width: 1px;
+                                border-color: root.border-color;
+
+                                HorizontalLayout {
+                                    padding-left: 14px;
+                                    padding-right: 14px;
+                                    spacing: 12px;
+                                    alignment: space-between;
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 2px;
+
+                                        Text {
+                                            text: entry.title;
+                                            color: root.ink-primary;
+                                            font-size: 15px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: entry.author;
+                                            color: root.ink-secondary;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        spacing: 2px;
+                                        Text {
+                                            text: entry.format-label;
+                                            color: root.accent;
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                            horizontal-alignment: right;
+                                        }
+                                        Text {
+                                            text: entry.progress-percent + "%";
+                                            color: root.ink-secondary;
+                                            font-size: 11px;
+                                            horizontal-alignment: right;
+                                        }
+                                    }
+                                }
+
+                                TouchArea {
+                                    clicked => { root.open-entry(idx); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 1: Listen (adaptive portrait & landscape)
+                if root.active-tab == 1 : Flickable {
+                    content-width: self.width;
+                    content-height: listen-body.preferred-height;
+
+                    listen-body := VerticalLayout {
+                        width: parent.width;
+                        padding: 18px;
+                        spacing: 18px;
+                        alignment: center;
+
+                        Rectangle {
+                            height: root.is-landscape ? 120px : 196px;
+                            border-radius: 18px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                padding: 18px;
+
+                                Text {
+                                    text: root.current-title != ""
+                                        ? root.current-title
+                                        : (root.is-russian ? "Книга не выбрана" : "No book selected");
+                                    color: root.ink-primary;
+                                    font-size: root.is-landscape ? 17px : 20px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: root.current-author != ""
+                                        ? root.current-author
+                                        : (root.is-russian ? "Добавьте папку, чтобы начать" : "Add a folder to begin");
+                                    color: root.ink-secondary;
+                                    font-size: 13px;
+                                    horizontal-alignment: center;
+                                }
+                            }
+                        }
+
+                        // Progress bar
+                        VerticalLayout {
+                            spacing: 6px;
+
+                            Rectangle {
+                                height: 6px;
+                                border-radius: 3px;
+                                background: root.border-color;
+
+                                Rectangle {
+                                    x: 0px;
+                                    y: 0px;
+                                    height: 6px;
+                                    width: parent.width * Math.max(0.0, Math.min(1.0, root.progress-ratio));
+                                    border-radius: 3px;
+                                    background: root.accent;
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text {
+                                    text: root.position-label;
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                }
+                                Text {
+                                    text: root.duration-label;
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                }
+                            }
+                        }
+
+                        // Crisp Vector Icon Transport Controls (aligned on horizontal midline)
+                        HorizontalLayout {
+                            height: 60px;
+                            alignment: center;
+                            spacing: 14px;
+
+                            MobileIconBtn {
+                                commands: MobileIcons.rewind;
+                                btn-width: 68px;
+                                btn-height: 46px;
+                                icon-size: 18px;
+                                radius: 12px;
+                                y: (parent.height - self.height) / 2;
+                                badge-text: "15";
+                                bg-color: root.surface-color;
+                                fg-color: root.ink-primary;
+                                border-col: root.border-color;
+                                label: "-15s";
+                                clicked => { root.seek-relative(-15); }
+                            }
+
+                            MobileIconBtn {
+                                commands: root.is-playing ? MobileIcons.pause : MobileIcons.play;
+                                filled: true;
+                                btn-width: 60px;
+                                btn-height: 60px;
+                                icon-size: 26px;
+                                radius: 30px;
+                                y: (parent.height - self.height) / 2;
+                                bg-color: root.accent;
+                                fg-color: root.accent-ink;
+                                label: root.is-playing ? (root.is-russian ? "Пауза" : "Pause") : (root.is-russian ? "Играть" : "Play");
+                                clicked => { root.toggle-playback(); }
+                            }
+
+                            MobileIconBtn {
+                                commands: MobileIcons.forward;
+                                btn-width: 68px;
+                                btn-height: 46px;
+                                icon-size: 18px;
+                                radius: 12px;
+                                y: (parent.height - self.height) / 2;
+                                badge-text: "30";
+                                bg-color: root.surface-color;
+                                fg-color: root.ink-primary;
+                                border-col: root.border-color;
+                                label: "+30s";
+                                clicked => { root.seek-relative(30); }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 76px;
+                                height: 34px;
+                                border-radius: 10px;
+                                background: root.surface-color;
+                                border-width: 1px;
+                                border-color: root.border-color;
+
+                                Text {
+                                    text: root.playback-speed + "x";
+                                    color: root.ink-primary;
+                                    font-size: 13px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+
+                                TouchArea {
+                                    clicked => { root.cycle-speed(); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 2: Read
+                if root.active-tab == 2 : VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+
+                    Text {
+                        text: root.reader-heading != ""
+                            ? root.reader-heading
+                            : (root.is-russian ? "Чтение" : "Reader");
+                        color: root.ink-primary;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+
+                    Flickable {
+                        vertical-stretch: 1;
+                        content-width: self.width;
+                        content-height: read-body.preferred-height;
+
+                        read-body := VerticalLayout {
+                            padding-bottom: 16px;
+                            Text {
+                                text: root.reader-body != ""
+                                    ? root.reader-body
+                                    : (root.is-russian
+                                        ? "Откройте файл EPUB, FB2, PDF или TXT из библиотеки, чтобы начать чтение."
+                                        : "Open an EPUB, FB2, PDF, or TXT file from your Library to start reading.");
+                                color: root.ink-primary;
+                                font-size: 16px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+
+                // Tab 3: Settings
+                if root.active-tab == 3 : Flickable {
+                    content-width: self.width;
+                    content-height: set-body.preferred-height;
+
+                    set-body := VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+
+                        Rectangle {
+                            height: 62px;
+                            border-radius: 12px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            HorizontalLayout {
+                                padding-left: 14px;
+                                padding-right: 12px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text {
+                                        text: root.is-russian ? "Оформление" : "Appearance";
+                                        color: root.ink-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: root.dark-mode
+                                            ? (root.is-russian ? "Тёмная тема" : "Dark theme")
+                                            : (root.is-russian ? "Светлая тема" : "Light theme");
+                                        color: root.ink-secondary;
+                                        font-size: 12px;
+                                    }
+                                }
+
+                                MobileIconBtn {
+                                    commands: root.dark-mode ? MobileIcons.sun : MobileIcons.moon;
+                                    btn-width: 44px;
+                                    btn-height: 40px;
+                                    icon-size: 19px;
+                                    y: (parent.height - self.height) / 2;
+                                    bg-color: root.accent;
+                                    fg-color: root.accent-ink;
+                                    label: root.is-russian ? "Сменить тему" : "Switch theme";
+                                    clicked => { root.toggle-theme(); }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            height: 62px;
+                            border-radius: 12px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            HorizontalLayout {
+                                padding-left: 14px;
+                                padding-right: 12px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text {
+                                        text: root.is-russian ? "Язык" : "Language";
+                                        color: root.ink-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: root.is-russian ? "Русский" : "English";
+                                        color: root.ink-secondary;
+                                        font-size: 12px;
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 56px;
+                                    height: 40px;
+                                    y: (parent.height - self.height) / 2;
+                                    border-radius: 10px;
+                                    background: root.accent;
+
+                                    Text {
+                                        text: root.is-russian ? "RU" : "EN";
+                                        color: root.accent-ink;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.toggle-language(); }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 4px;
+
+                                Text {
+                                    text: root.is-russian ? "О приложении Audionia" : "About Audionia";
+                                    color: root.ink-primary;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                }
+                                Text {
+                                    text: root.is-russian
+                                        ? "com.audionia.app | Локальная читалка книг и аудиокниг"
+                                        : "com.audionia.app | Local-first ebook and audiobook reader";
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom navigation bar (portrait only; 4 equal tabs with vector icons)
+        if !root.is-landscape : Rectangle {
+            height: 1px;
+            background: root.border-color;
+        }
+
+        if !root.is-landscape : Rectangle {
+            height: 58px;
+            background: root.surface-color;
+
+            HorizontalLayout {
+                width: parent.width;
+                height: parent.height;
+                spacing: 0px;
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            MobileIcon {
+                                commands: MobileIcons.library;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Книги" : "Library";
+                            color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 0 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 0; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            MobileIcon {
+                                commands: MobileIcons.headphones;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Слушать" : "Listen";
+                            color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 1 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 1; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            MobileIcon {
+                                commands: MobileIcons.reader;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Читать" : "Read";
+                            color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 2 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 2; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            MobileIcon {
+                                commands: MobileIcons.settings;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Опции" : "Settings";
+                            color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 3 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 3; } }
+                }
+            }
+        }
+
+        // Navigation bar inset spacer
+        Rectangle {
+            height: root.bottom-inset;
+            background: root.surface-color;
+        }
+    }
+}

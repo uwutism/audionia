@@ -1,0 +1,73 @@
+// Centralized design tokens for Audionia.
+// Calm, reading-first digital library aesthetic with paper/ink surfaces and one warm bronze accent.
+
+export global Theme {
+    in-out property <bool> dark_mode: false;
+    in-out property <bool> reduced_motion: false;
+    // Reader theme index: 0 = Light, 1 = Dark, 2 = Sepia
+    in-out property <int> reader_theme_index: 0;
+
+    // App shell palette (Light / Dark)
+    out property <color> bg: dark_mode ? #141413 : #F7F5F0;
+    out property <color> surface: dark_mode ? #1D1D1B : #FFFFFF;
+    out property <color> surface_secondary: dark_mode ? #252421 : #EFECE4;
+    out property <color> surface_hover: dark_mode ? #2E2D29 : #E8E3D9;
+    out property <color> border: dark_mode ? #31312D : #E2DDD3;
+    out property <color> border_strong: dark_mode ? #47453F : #CEC7BA;
+
+    out property <color> text_primary: dark_mode ? #F2EFE9 : #1F1E1B;
+    out property <color> text_secondary: dark_mode ? #B6B1A6 : #5F5B53;
+    out property <color> accent: dark_mode ? #C89B6E : #8A5A2B;
+    out property <color> accent_hover: dark_mode ? #D6AD84 : #734A22;
+    out property <color> accent_subtle: dark_mode ? #2F261D : #F3EAE0;
+    out property <color> accent_text: dark_mode ? #141413 : #FFFFFF;
+
+    // Status tones (muted, literary)
+    out property <color> success: dark_mode ? #7FA886 : #3B6B44;
+    out property <color> danger: dark_mode ? #D47A72 : #9E332B;
+    out property <color> danger_subtle: dark_mode ? #33201E : #F9EBE9;
+
+    // Reader palette (0 Light, 1 Dark, 2 Sepia)
+    out property <color> reader_bg: reader_theme_index == 2 ? #F2E8D5 : (reader_theme_index == 1 ? #141413 : #F7F5F0);
+    out property <color> reader_surface: reader_theme_index == 2 ? #FAF2E2 : (reader_theme_index == 1 ? #1D1D1B : #FFFFFF);
+    out property <color> reader_border: reader_theme_index == 2 ? #DCCEB3 : (reader_theme_index == 1 ? #31312D : #E2DDD3);
+    out property <color> reader_ink: reader_theme_index == 2 ? #2B241B : (reader_theme_index == 1 ? #F2EFE9 : #1F1E1B);
+    out property <color> reader_ink_secondary: reader_theme_index == 2 ? #665847 : (reader_theme_index == 1 ? #B6B1A6 : #5F5B53);
+    out property <color> reader_accent: reader_theme_index == 2 ? #8A5A2B : (reader_theme_index == 1 ? #C89B6E : #8A5A2B);
+    out property <color> reader_highlight: reader_theme_index == 2 ? #E6D6B8 : (reader_theme_index == 1 ? #332A1F : #EFE5D5);
+
+    // Scrim for modal dialogs and mobile overlays
+    out property <color> scrim: #00000073;
+
+    // Radii (deliberate, restrained hierarchy)
+    out property <length> radius_sm: 6px;
+    out property <length> radius_md: 8px;
+    out property <length> radius_lg: 12px;
+    out property <length> radius_cover: 4px;
+
+    // Spacing scale
+    out property <length> space_xs: 4px;
+    out property <length> space_sm: 8px;
+    out property <length> space_md: 16px;
+    out property <length> space_lg: 24px;
+    out property <length> space_xl: 32px;
+
+    // Typography scale
+    out property <length> text_xs: 11px;
+    out property <length> text_sm: 12px;
+    out property <length> text_base: 14px;
+    out property <length> text_md: 16px;
+    out property <length> text_lg: 20px;
+    out property <length> text_xl: 26px;
+
+    // Motion tokens (collapse to 0ms when reduced motion is active)
+    out property <duration> dur_fast: reduced_motion ? 0ms : 120ms;
+    out property <duration> dur_state: reduced_motion ? 0ms : 180ms;
+    out property <duration> dur_panel: reduced_motion ? 0ms : 220ms;
+
+    // Layout breakpoints & dimensions
+    out property <length> mobile_breakpoint: 760px;
+    out property <length> touch_min: 44px;
+    out property <length> rail_width: 212px;
+    out property <length> mini_player_height: 68px;
+}

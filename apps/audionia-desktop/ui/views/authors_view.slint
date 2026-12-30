@@ -1,0 +1,139 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiAuthorItem, UiWorkItem } from "../types.slint";
+import { EmptyState } from "../components/common.slint";
+import { AuthorCard } from "../components/author_series_cards.slint";
+import { BookListRow } from "../components/book_card.slint";
+
+export component AuthorsView inherits Flickable {
+    content-width: root.width;
+    in property <[UiAuthorItem]> authors;
+    in property <string> selected_author_id;
+    in property <string> selected_author_name;
+    in property <string> selected_author_bio;
+    in property <[UiWorkItem]> selected_author_works;
+    in property <bool> is_mobile: false;
+
+    callback select_author(string);
+    callback open_work(string);
+    callback open_settings_folders();
+
+    VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 20px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: Strings.nav_authors;
+                color: Theme.text_primary;
+                font-size: Theme.text_xl;
+                font-weight: 700;
+            }
+            Text {
+                text: Strings.authors_subtitle;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.authors.length == 0 : EmptyState {
+            title: Strings.authors_empty_title;
+            message: Strings.authors_empty_message;
+            action_label: Strings.open_library_folders;
+            action_clicked => { root.open_settings_folders(); }
+        }
+
+        if root.authors.length > 0 && !root.is_mobile : HorizontalLayout {
+            spacing: 24px;
+            alignment: start;
+
+            VerticalLayout {
+                width: 280px;
+                spacing: 8px;
+                for author in root.authors : AuthorCard {
+                    item: author;
+                    selected: author.id == root.selected_author_id;
+                    clicked(id) => { root.select_author(id); }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: Theme.surface;
+                border-radius: Theme.radius_lg;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 16px;
+                    alignment: start;
+
+                    Text {
+                        text: root.selected_author_name != "" ? root.selected_author_name : Strings.authors_select_prompt;
+                        color: Theme.text_primary;
+                        font-size: Theme.text_lg;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+
+                    if root.selected_author_bio != "" : Text {
+                        text: root.selected_author_bio;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_base;
+                        wrap: word-wrap;
+                    }
+
+                    Rectangle { height: 1px; background: Theme.border; }
+
+                    Text {
+                        text: Strings.authors_works_header;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        font-weight: 600;
+                    }
+
+                    if root.selected_author_works.length == 0 : Text {
+                        text: Strings.authors_no_linked_works;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+
+                    for work in root.selected_author_works : BookListRow {
+                        item: work;
+                        clicked(id) => { root.open_work(id); }
+                    }
+                }
+            }
+        }
+
+        if root.authors.length > 0 && root.is_mobile : VerticalLayout {
+            spacing: 10px;
+            for author in root.authors : AuthorCard {
+                item: author;
+                selected: author.id == root.selected_author_id;
+                clicked(id) => { root.select_author(id); }
+            }
+
+            if root.selected_author_works.length > 0 : VerticalLayout {
+                padding-top: 12px;
+                spacing: 8px;
+                Text {
+                    text: root.selected_author_name;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_lg;
+                    font-weight: 600;
+                }
+                for work in root.selected_author_works : BookListRow {
+                    item: work;
+                    clicked(id) => { root.open_work(id); }
+                }
+            }
+        }
+    }
+}

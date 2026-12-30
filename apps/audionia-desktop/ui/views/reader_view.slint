@@ -1,0 +1,597 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiChapterItem, UiTextBlockItem } from "../types.slint";
+import { AudioniaButton, FilterChip, ProgressBar, SearchField } from "../components/common.slint";
+
+export component ReaderView inherits Rectangle {
+    in property <string> book_title;
+    in property <string> chapter_title;
+    in property <[UiChapterItem]> chapters;
+    in property <[UiTextBlockItem]> text_blocks;
+    in property <float> progress: 0.0;
+    in property <string> position_label: "0%";
+    in property <bool> is_scanned_pdf: false;
+    in property <string> sync_notice: "";
+    in property <string> search_status: "";
+
+    in-out property <bool> toc_open: false;
+    in-out property <bool> typography_open: false;
+    in-out property <bool> search_open: false;
+    in-out property <string> search_query;
+
+    // Typography & theme settings
+    in-out property <float> font_size_px: 18.0;
+    in-out property <float> line_height: 1.65;
+    in-out property <float> max_text_width_px: 720.0;
+    in-out property <int> reader_theme_index: 0; // 0 Light, 1 Dark, 2 Sepia
+
+    callback back_clicked();
+    callback switch_to_listen();
+    callback add_bookmark();
+    callback select_chapter(string);
+    callback prev_chapter();
+    callback next_chapter();
+    callback block_clicked(string);
+    callback search_submitted(string);
+    callback reader_theme_changed(int);
+    callback typography_changed(float, float, float);
+
+    background: Theme.reader_bg;
+
+    VerticalLayout {
+        // Minimal top toolbar
+        Rectangle {
+            height: 52px;
+            background: Theme.reader_surface;
+
+            Rectangle {
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
+                background: Theme.reader_border;
+            }
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    AudioniaButton {
+                        text: Strings.back;
+                        ghost: true;
+                        compact: true;
+                        clicked => { root.back_clicked(); }
+                    }
+                    AudioniaButton {
+                        text: Strings.reader_contents;
+                        compact: true;
+                        clicked => {
+                            root.toc_open = !root.toc_open;
+                            if (root.toc_open) { root.typography_open = false; }
+                        }
+                    }
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.chapter_title != "" ? root.chapter_title : root.book_title;
+                    color: Theme.reader_ink_secondary;
+                    font-size: Theme.text_sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    AudioniaButton {
+                        text: Strings.reader_find;
+                        compact: true;
+                        clicked => { root.search_open = !root.search_open; }
+                    }
+                    AudioniaButton {
+                        text: "Aa";
+                        compact: true;
+                        clicked => {
+                            root.typography_open = !root.typography_open;
+                            if (root.typography_open) { root.toc_open = false; }
+                        }
+                    }
+                    AudioniaButton {
+                        text: Strings.reader_bookmark;
+                        compact: true;
+                        clicked => { root.add_bookmark(); }
+                    }
+                    AudioniaButton {
+                        text: Strings.reader_listen;
+                        primary: true;
+                        compact: true;
+                        clicked => { root.switch_to_listen(); }
+                    }
+                }
+            }
+        }
+
+        // Collapsible search bar
+        if root.search_open : Rectangle {
+            background: Theme.reader_surface;
+            border-width: 1px;
+            border-color: Theme.reader_border;
+
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                spacing: 6px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: center;
+
+                    SearchField {
+                        horizontal-stretch: 1;
+                        text <=> root.search_query;
+                        placeholder: Strings.search_in_book;
+                        accepted(q) => { root.search_submitted(q); }
+                    }
+                    AudioniaButton {
+                        text: Strings.close;
+                        ghost: true;
+                        compact: true;
+                        clicked => { root.search_open = false; }
+                    }
+                }
+
+                if root.search_status != "" : Text {
+                    text: root.search_status;
+                    color: Theme.reader_ink_secondary;
+                    font-size: Theme.text_xs;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Calm banner for scanned PDFs without embedded text
+        if root.is_scanned_pdf : Rectangle {
+            background: Theme.reader_highlight;
+
+            Rectangle {
+                x: 0px;
+                width: 3px;
+                height: parent.height;
+                background: Theme.reader_accent;
+            }
+
+            Rectangle {
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
+                background: Theme.reader_border;
+            }
+
+            HorizontalLayout {
+                padding-left: 19px;
+                padding-right: 16px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+
+                Text {
+                    text: Strings.reader_scanned_pdf_notice;
+                    color: Theme.reader_ink;
+                    font-size: Theme.text_sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Subtle banner for low-confidence or chapter-only sync feedback
+        if root.sync_notice != "" : Rectangle {
+            background: Theme.reader_surface;
+
+            Rectangle {
+                x: 0px;
+                width: 3px;
+                height: parent.height;
+                background: Theme.reader_accent;
+            }
+
+            Rectangle {
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
+                background: Theme.reader_border;
+            }
+
+            HorizontalLayout {
+                padding-left: 19px;
+                padding-right: 16px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+
+                Text {
+                    text: root.sync_notice;
+                    color: Theme.reader_ink_secondary;
+                    font-size: Theme.text_sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Main reading body with optional collapsible side panels
+        Rectangle {
+            vertical-stretch: 1;
+
+            HorizontalLayout {
+                // Collapsible TOC panel
+                if root.toc_open : Rectangle {
+                    width: min(280px, root.width * 0.75);
+                    background: Theme.reader_surface;
+
+                    Rectangle {
+                        x: parent.width - 1px;
+                        width: 1px;
+                        height: parent.height;
+                        background: Theme.reader_border;
+                    }
+
+                    Flickable {
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 6px;
+                            alignment: start;
+
+                            Text {
+                                text: Strings.reader_toc_title;
+                                color: Theme.reader_ink;
+                                font-size: Theme.text_base;
+                                font-weight: 600;
+                            }
+
+                            if root.chapters.length == 0 : Text {
+                                text: Strings.reader_no_chapters;
+                                color: Theme.reader_ink_secondary;
+                                font-size: Theme.text_sm;
+                                wrap: word-wrap;
+                            }
+
+                            for ch in root.chapters : Rectangle {
+                                min-height: 36px;
+                                border-radius: Theme.radius_sm;
+                                background: ch.is_current ? Theme.reader_highlight : (ch_touch.has-hover ? Theme.surface_hover : transparent);
+
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    padding-top: 6px;
+                                    padding-bottom: 6px;
+                                    alignment: space-between;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: ch.title;
+                                        color: ch.is_current ? Theme.reader_accent : Theme.reader_ink;
+                                        font-size: Theme.text_sm;
+                                        font-weight: ch.is_current ? 600 : 400;
+                                        overflow: elide;
+                                    }
+                                    if ch.location_label != "" : Text {
+                                        text: ch.location_label;
+                                        color: Theme.reader_ink_secondary;
+                                        font-size: Theme.text_xs;
+                                    }
+                                }
+
+                                ch_touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.select_chapter(ch.id); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Centered calm reading column
+                Flickable {
+                    horizontal-stretch: 1;
+
+                    HorizontalLayout {
+                        alignment: center;
+                        VerticalLayout {
+                            width: min(root.max_text_width_px * 1px, root.width - 48px);
+                            padding-top: 36px;
+                            padding-bottom: 48px;
+                            spacing: 16px;
+                            alignment: start;
+
+                            if root.text_blocks.length == 0 : VerticalLayout {
+                                spacing: 12px;
+                                padding-top: 40px;
+                                Text {
+                                    text: root.book_title != "" ? root.book_title : Strings.page_reader;
+                                    color: Theme.reader_ink;
+                                    font-size: 24px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: Strings.reader_empty_message;
+                                    color: Theme.reader_ink_secondary;
+                                    font-size: 15px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+
+                            for block in root.text_blocks : Rectangle {
+                                border-radius: Theme.radius_sm;
+                                background: block.is_highlighted ? Theme.reader_highlight : transparent;
+
+                                if block.is_highlighted : Rectangle {
+                                    x: 0px;
+                                    y: 4px;
+                                    width: 3px;
+                                    height: parent.height - 8px;
+                                    border-radius: 2px;
+                                    background: Theme.reader_accent;
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: block.is_highlighted ? 12px : 0px;
+                                    padding-right: block.is_highlighted ? 8px : 0px;
+                                    padding-top: block.is_highlighted ? 6px : 0px;
+                                    padding-bottom: block.is_highlighted ? 6px : 0px;
+                                    Text {
+                                        text: block.text;
+                                        color: Theme.reader_ink;
+                                        font-size: block.kind == "heading"
+                                            ? (root.font_size_px * 1.35 * 1px)
+                                            : (root.font_size_px * 1px);
+                                        font-weight: block.kind == "heading" ? 700 : 400;
+                                        wrap: word-wrap;
+                                    }
+                                }
+
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.block_clicked(block.id); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Collapsible Typography & Theme popover panel
+                if root.typography_open : Rectangle {
+                    width: min(296px, root.width * 0.85);
+                    background: Theme.reader_surface;
+
+                    Rectangle {
+                        x: 0px;
+                        width: 1px;
+                        height: parent.height;
+                        background: Theme.reader_border;
+                    }
+
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 20px;
+                        alignment: start;
+
+                        Text {
+                            text: Strings.reader_appearance;
+                            color: Theme.reader_ink;
+                            font-size: Theme.text_base;
+                            font-weight: 600;
+                        }
+
+                        // Theme selector
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: Strings.reader_page_theme;
+                                color: Theme.reader_ink_secondary;
+                                font-size: Theme.text_sm;
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                FilterChip {
+                                    label: Strings.theme_light;
+                                    active: root.reader_theme_index == 0;
+                                    clicked => {
+                                        root.reader_theme_index = 0;
+                                        root.reader_theme_changed(0);
+                                    }
+                                }
+                                FilterChip {
+                                    label: Strings.theme_dark;
+                                    active: root.reader_theme_index == 1;
+                                    clicked => {
+                                        root.reader_theme_index = 1;
+                                        root.reader_theme_changed(1);
+                                    }
+                                }
+                                FilterChip {
+                                    label: Strings.theme_sepia;
+                                    active: root.reader_theme_index == 2;
+                                    clicked => {
+                                        root.reader_theme_index = 2;
+                                        root.reader_theme_changed(2);
+                                    }
+                                }
+                            }
+                        }
+
+                        // Font size
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: "\{Strings.reader_font_size_label} \{Math.round(root.font_size_px)} px";
+                                color: Theme.reader_ink_secondary;
+                                font-size: Theme.text_sm;
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                AudioniaButton {
+                                    text: "A-";
+                                    compact: true;
+                                    clicked => {
+                                        root.font_size_px = max(13.0, root.font_size_px - 1.0);
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                                AudioniaButton {
+                                    text: "A+";
+                                    compact: true;
+                                    clicked => {
+                                        root.font_size_px = min(30.0, root.font_size_px + 1.0);
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                            }
+                        }
+
+                        // Line height
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: Strings.reader_line_height;
+                                color: Theme.reader_ink_secondary;
+                                font-size: Theme.text_sm;
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                FilterChip {
+                                    label: "1.4";
+                                    active: root.line_height < 1.5;
+                                    clicked => {
+                                        root.line_height = 1.4;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                                FilterChip {
+                                    label: "1.65";
+                                    active: root.line_height >= 1.5 && root.line_height < 1.8;
+                                    clicked => {
+                                        root.line_height = 1.65;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                                FilterChip {
+                                    label: "1.9";
+                                    active: root.line_height >= 1.8;
+                                    clicked => {
+                                        root.line_height = 1.9;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                            }
+                        }
+
+                        // Text width
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: Strings.reader_column_width;
+                                color: Theme.reader_ink_secondary;
+                                font-size: Theme.text_sm;
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                FilterChip {
+                                    label: Strings.reader_width_narrow;
+                                    active: root.max_text_width_px < 640.0;
+                                    clicked => {
+                                        root.max_text_width_px = 580.0;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                                FilterChip {
+                                    label: Strings.reader_width_medium;
+                                    active: root.max_text_width_px >= 640.0 && root.max_text_width_px < 820.0;
+                                    clicked => {
+                                        root.max_text_width_px = 720.0;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                                FilterChip {
+                                    label: Strings.reader_width_wide;
+                                    active: root.max_text_width_px >= 820.0;
+                                    clicked => {
+                                        root.max_text_width_px = 900.0;
+                                        root.typography_changed(root.font_size_px, root.line_height, root.max_text_width_px);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Subtle footer progress indicator with chapter navigation
+        Rectangle {
+            height: 44px;
+            background: Theme.reader_surface;
+
+            Rectangle {
+                y: 0px;
+                width: parent.width;
+                height: 1px;
+                background: Theme.reader_border;
+            }
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 12px;
+                alignment: space-between;
+
+                AudioniaButton {
+                    text: Strings.reader_prev;
+                    ghost: true;
+                    compact: true;
+                    height: 28px;
+                    min-width: 52px;
+                    y: (parent.height - self.height) / 2;
+                    clicked => { root.prev_chapter(); }
+                }
+
+                Text {
+                    text: root.book_title;
+                    color: Theme.reader_ink_secondary;
+                    font-size: Theme.text_xs;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                ProgressBar {
+                    horizontal-stretch: 1;
+                    y: (parent.height - self.height) / 2;
+                    value: root.progress;
+                    fill_color: Theme.reader_accent;
+                }
+
+                Text {
+                    text: root.position_label;
+                    color: Theme.reader_ink_secondary;
+                    font-size: Theme.text_xs;
+                    vertical-alignment: center;
+                }
+
+                AudioniaButton {
+                    text: Strings.reader_next;
+                    ghost: true;
+                    compact: true;
+                    height: 28px;
+                    min-width: 52px;
+                    y: (parent.height - self.height) / 2;
+                    clicked => { root.next_chapter(); }
+                }
+            }
+        }
+    }
+}

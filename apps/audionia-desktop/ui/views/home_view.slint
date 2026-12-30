@@ -1,0 +1,225 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiWorkItem } from "../types.slint";
+import { AudioniaButton, EmptyState } from "../components/common.slint";
+import { BookCard } from "../components/book_card.slint";
+
+component ShelfSection inherits VerticalLayout {
+    in property <string> title;
+    in property <[UiWorkItem]> items;
+    callback open_work(string);
+
+    spacing: 12px;
+
+    Text {
+        text: root.title;
+        color: Theme.text_primary;
+        font-size: Theme.text_lg;
+        font-weight: 600;
+    }
+
+    Flickable {
+        height: 318px;
+        content-width: shelf-row.preferred-width;
+        content-height: 318px;
+        interactive: true;
+
+        shelf-row := HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+
+            for item in root.items : BookCard {
+                item: item;
+                clicked(id) => { root.open_work(id); }
+            }
+        }
+    }
+}
+
+export component HomeView inherits Flickable {
+    content-width: root.width;
+    content-height: home-body.preferred-height;
+    in property <[UiWorkItem]> continue_reading;
+    in property <[UiWorkItem]> continue_listening;
+    in property <[UiWorkItem]> recently_added;
+    in property <[UiWorkItem]> favorites;
+    in property <bool> has_any_works: false;
+    in property <bool> is_mobile: false;
+    in property <int> root_count: 0;
+    in property <string> today_reading_label: "";
+    in property <string> today_listening_label: "";
+    in property <string> total_reading_label: "";
+    in property <string> total_listening_label: "";
+    in property <string> sessions_count_label: "";
+
+    callback open_work(string);
+    callback open_settings_folders();
+    callback open_library();
+
+    home-body := VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 28px;
+        alignment: start;
+
+        // Calm editorial header
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: Strings.nav_home;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_xl;
+                    font-weight: 700;
+                }
+                Text {
+                    text: Strings.home_subtitle;
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_base;
+                    wrap: word-wrap;
+                }
+            }
+            if root.has_any_works && !root.is_mobile : AudioniaButton {
+                text: Strings.browse_library;
+                compact: true;
+                clicked => { root.open_library(); }
+            }
+        }
+
+        // Compact reading & listening stats summary card
+        if root.today_reading_label != "" || root.total_reading_label != "" : Rectangle {
+            background: Theme.surface;
+            border-radius: Theme.radius_lg;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+
+                Text {
+                    text: Strings.home_stats_title;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_sm;
+                    font-weight: 600;
+                }
+
+                if !(root.is_mobile || root.width < 720px) : HorizontalLayout {
+                    spacing: 16px;
+                    alignment: start;
+
+                    if root.today_reading_label != "" : Text {
+                        text: root.today_reading_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                    if root.today_listening_label != "" : Text {
+                        text: root.today_listening_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                    if root.total_reading_label != "" : Text {
+                        text: root.total_reading_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                    if root.total_listening_label != "" : Text {
+                        text: root.total_listening_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                    if root.sessions_count_label != "" : Text {
+                        text: root.sessions_count_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                }
+
+                if root.is_mobile || root.width < 720px : VerticalLayout {
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 14px;
+                        alignment: start;
+                        if root.today_reading_label != "" : Text {
+                            text: root.today_reading_label;
+                            color: Theme.text_secondary;
+                            font-size: Theme.text_sm;
+                            horizontal-stretch: 1;
+                            wrap: word-wrap;
+                        }
+                        if root.today_listening_label != "" : Text {
+                            text: root.today_listening_label;
+                            color: Theme.text_secondary;
+                            font-size: Theme.text_sm;
+                            horizontal-stretch: 1;
+                            wrap: word-wrap;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 14px;
+                        alignment: start;
+                        if root.total_reading_label != "" : Text {
+                            text: root.total_reading_label;
+                            color: Theme.text_secondary;
+                            font-size: Theme.text_sm;
+                            horizontal-stretch: 1;
+                            wrap: word-wrap;
+                        }
+                        if root.total_listening_label != "" : Text {
+                            text: root.total_listening_label;
+                            color: Theme.text_secondary;
+                            font-size: Theme.text_sm;
+                            horizontal-stretch: 1;
+                            wrap: word-wrap;
+                        }
+                    }
+                    if root.sessions_count_label != "" : Text {
+                        text: root.sessions_count_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+
+        if !root.has_any_works : EmptyState {
+            title: root.root_count == 0 ? Strings.home_empty_title : Strings.home_no_indexed_title;
+            message: root.root_count == 0
+                ? Strings.home_empty_message
+                : Strings.home_no_indexed_message;
+            action_label: Strings.open_library_folders;
+            action_clicked => { root.open_settings_folders(); }
+        }
+
+        if root.has_any_works && root.continue_reading.length > 0 : ShelfSection {
+            title: Strings.home_continue_reading;
+            items: root.continue_reading;
+            open_work(id) => { root.open_work(id); }
+        }
+
+        if root.has_any_works && root.continue_listening.length > 0 : ShelfSection {
+            title: Strings.home_continue_listening;
+            items: root.continue_listening;
+            open_work(id) => { root.open_work(id); }
+        }
+
+        if root.has_any_works && root.recently_added.length > 0 : ShelfSection {
+            title: Strings.home_recently_added;
+            items: root.recently_added;
+            open_work(id) => { root.open_work(id); }
+        }
+
+        if root.has_any_works && root.favorites.length > 0 : ShelfSection {
+            title: Strings.nav_favorites;
+            items: root.favorites;
+            open_work(id) => { root.open_work(id); }
+        }
+    }
+}

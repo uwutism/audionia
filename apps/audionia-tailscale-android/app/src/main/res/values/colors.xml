@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="audionia_sync_background_light">#F6F4EF</color>
+    <color name="audionia_sync_surface_light">#FFFFFF</color>
+    <color name="audionia_sync_ink_light">#1F2328</color>
+    <color name="audionia_sync_background_dark">#141619</color>
+    <color name="audionia_sync_surface_dark">#1E2227</color>
+    <color name="audionia_sync_ink_dark">#ECEAE4</color>
+    <color name="audionia_sync_accent">#B87B4A</color>
+</resources>

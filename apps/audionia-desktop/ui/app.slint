@@ -1,0 +1,608 @@
+import { Theme } from "theme.slint";
+import { Strings } from "strings.slint";
+import {
+    UiAuthorItem,
+    UiBookmarkItem,
+    UiChapterItem,
+    UiEditionItem,
+    UiLibraryRootItem,
+    UiQueueItem,
+    UiSeriesItem,
+    UiTextBlockItem,
+    UiWorkItem,
+} from "types.slint";
+import { DesktopNavRail, MobileBottomNav, MobileTopBar } from "components/navigation.slint";
+import { ExpandedPlayerOverlay, MiniPlayerBar } from "components/mini_player.slint";
+import { HomeView } from "views/home_view.slint";
+import { LibraryView } from "views/library_view.slint";
+import { AuthorsView } from "views/authors_view.slint";
+import { SeriesView } from "views/series_view.slint";
+import { FavoritesView } from "views/favorites_view.slint";
+import { BookDetailView } from "views/book_detail_view.slint";
+import { ReaderView } from "views/reader_view.slint";
+import { SettingsView } from "views/settings_view.slint";
+
+export {
+    Strings,
+    Theme,
+    UiAuthorItem,
+    UiBookmarkItem,
+    UiChapterItem,
+    UiEditionItem,
+    UiLibraryRootItem,
+    UiQueueItem,
+    UiSeriesItem,
+    UiTextBlockItem,
+    UiWorkItem,
+}
+
+export component AudioniaWindow inherits Window {
+    title: "Audionia";
+    icon: @image-url("../../../assets/audionia_logo.png");
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 360px;
+    min-height: 520px;
+    background: Theme.bg;
+
+    private property <bool> is_mobile: root.width < Theme.mobile_breakpoint;
+
+    // Navigation route:
+    // 0 Home, 1 Library, 2 Authors, 3 Series, 4 Favorites, 5 Settings, 6 Book Detail, 7 Reader
+    in-out property <int> active_route: 0;
+    in-out property <bool> player_expanded: false;
+
+    // Theme & motion global sync
+    in-out property <bool> dark_mode <=> Theme.dark_mode;
+    in-out property <bool> reduced_motion <=> Theme.reduced_motion;
+    in-out property <int> reader_theme_index <=> Theme.reader_theme_index;
+
+    // Settings state
+    in-out property <int> language_index: 0;
+    in-out property <int> theme_mode_index: 0;
+    in-out property <int> motion_pref_index: 0;
+    in-out property <float> reader_font_size: 18.0;
+    in-out property <float> reader_line_height: 1.65;
+    in-out property <float> reader_max_width: 720.0;
+    in-out property <float> default_audio_speed: 1.0;
+    in-out property <bool> pause_on_disconnect: true;
+    in-out property <bool> auto_sync_on_import: false;
+    in-out property <bool> auto_scroll_while_listening: true;
+    in-out property <string> new_root_path;
+    in property <string> root_feedback: "";
+    in property <bool> is_scanning: false;
+    in property <float> scan_progress: 0.0;
+    in property <string> scan_status_label: "";
+    in property <string> bookmarks_feedback: "";
+    in property <string> data_dir_label: "";
+    in property <string> status_message: "Local database ready.";
+
+    // Stats summary labels (HomeView)
+    in property <string> today_reading_label: "";
+    in property <string> today_listening_label: "";
+    in property <string> total_reading_label: "";
+    in property <string> total_listening_label: "";
+    in property <string> sessions_count_label: "";
+
+    // Library data
+    in property <[UiWorkItem]> all_works;
+    in property <[UiWorkItem]> continue_reading;
+    in property <[UiWorkItem]> continue_listening;
+    in property <[UiWorkItem]> recently_added;
+    in property <[UiWorkItem]> favorites;
+    in property <[UiAuthorItem]> authors;
+    in property <[UiSeriesItem]> series_list;
+    in property <[UiLibraryRootItem]> library_roots;
+    in property <int> work_count: 0;
+    in property <int> root_count: 0;
+    in property <bool> library_loading: false;
+    in property <string> library_error: "";
+
+    // Filter/sort state
+    in-out property <string> search_query;
+    in-out property <int> format_filter: 0;
+    in-out property <int> sort_mode: 0;
+
+    // Authors / Series selection state
+    in property <string> selected_author_id;
+    in property <string> selected_author_name;
+    in property <string> selected_author_bio;
+    in property <[UiWorkItem]> selected_author_works;
+    in property <string> selected_series_id;
+    in property <string> selected_series_name;
+    in property <string> selected_series_description;
+    in property <[UiWorkItem]> selected_series_works;
+
+    // Book Detail state
+    in property <UiWorkItem> selected_work;
+    in property <[UiEditionItem]> selected_work_editions;
+    in property <[UiBookmarkItem]> selected_work_bookmarks;
+    in property <string> selected_work_sync_status_label: "";
+
+    // Reader state
+    in property <string> reader_book_title;
+    in property <string> reader_chapter_title;
+    in property <[UiChapterItem]> reader_chapters;
+    in property <[UiTextBlockItem]> reader_text_blocks;
+    in property <float> reader_progress: 0.0;
+    in property <string> reader_position_label: "0%";
+    in property <bool> reader_is_scanned_pdf: false;
+    in property <string> reader_sync_notice: "";
+    in property <string> reader_search_status: "";
+    in-out property <bool> reader_toc_open: false;
+    in-out property <bool> reader_search_open: false;
+
+    // Player state
+    in property <bool> show_mini_player: false;
+    in property <string> player_book_title;
+    in property <string> player_author;
+    in property <string> player_chapter_title;
+    in property <bool> player_is_playing: false;
+    in property <float> player_progress: 0.0;
+    in property <string> player_elapsed_label: "0:00";
+    in property <string> player_total_label: "0:00";
+    in property <float> player_speed: 1.0;
+    in property <int> player_sleep_timer: 0;
+    in property <[UiTextBlockItem]> player_synced_blocks;
+    in property <string> player_sync_confidence_label: "";
+    in property <[UiQueueItem]> queue_items;
+    in property <bool> player_has_cover_image: false;
+    in property <image> player_cover_image;
+
+    // Callbacks
+    callback navigate(int);
+    callback search_changed(string);
+    callback format_filter_changed(int);
+    callback sort_mode_changed(int);
+    callback select_author(string);
+    callback select_series(string);
+    callback open_work(string);
+    callback toggle_favorite(string);
+    callback open_reader(string);
+    callback open_player(string);
+    callback sync_work(string);
+
+    callback language_changed(int);
+    callback theme_mode_changed(int);
+    callback motion_pref_changed(int);
+    callback reader_theme_changed(int);
+    callback reader_typography_changed(float, float, float);
+    callback default_audio_speed_changed(float);
+    callback pause_on_disconnect_changed(bool);
+    callback auto_sync_on_import_changed(bool);
+    callback auto_scroll_changed(bool);
+    callback browse_library_folder();
+    callback add_library_root(string);
+    callback remove_library_root(string);
+    callback open_root_location(string);
+    callback rescan_library();
+    callback cancel_scan();
+    callback export_bookmarks();
+    callback import_bookmarks();
+
+    callback reader_add_bookmark();
+    callback reader_select_chapter(string);
+    callback reader_prev_chapter();
+    callback reader_next_chapter();
+    callback reader_block_clicked(string);
+    callback reader_search_submitted(string);
+
+    callback unlink_edition(string);
+    callback rename_bookmark(string, string);
+    callback delete_bookmark(string);
+    callback add_to_queue(string);
+    callback open_edition_location(string);
+    callback switch_read_to_listen();
+    callback switch_listen_to_read();
+
+    callback player_toggle_play();
+    callback player_seek_back();
+    callback player_seek_forward();
+    callback player_prev_chapter();
+    callback player_next_chapter();
+    callback player_prev_sentence();
+    callback player_next_sentence();
+    callback player_seek_to(float);
+    callback player_set_speed(float);
+    callback player_set_sleep_timer(int);
+    callback queue_play(int);
+    callback queue_move_up(int);
+    callback queue_move_down(int);
+    callback queue_remove(int);
+    callback queue_next_available();
+
+    pure function page_title_for_route(route: int) -> string {
+        if (route == 1) { return Strings.nav_library; }
+        if (route == 2) { return Strings.nav_authors; }
+        if (route == 3) { return Strings.nav_series; }
+        if (route == 4) { return Strings.nav_favorites; }
+        if (route == 5) { return Strings.nav_settings; }
+        if (route == 6) { return Strings.page_book_details; }
+        if (route == 7) { return Strings.page_reader; }
+        return Strings.app_name;
+    }
+
+    pure function step_speed(current: float, delta: int) -> float {
+        if (delta > 0) {
+            if (current < 0.79) { return 0.8; }
+            if (current < 0.99) { return 1.0; }
+            if (current < 1.24) { return 1.25; }
+            if (current < 1.49) { return 1.5; }
+            if (current < 1.99) { return 2.0; }
+            return 3.0;
+        }
+        if (current > 2.01) { return 2.0; }
+        if (current > 1.51) { return 1.5; }
+        if (current > 1.26) { return 1.25; }
+        if (current > 1.01) { return 1.0; }
+        if (current > 0.81) { return 0.8; }
+        return 0.5;
+    }
+
+    // Top-level global keyboard shortcuts (bubbles only from unfocused inputs)
+    FocusScope {
+        width: root.width;
+        height: root.height;
+        key-pressed(event) => {
+            if (event.text == Key.Escape && root.player_expanded) {
+                root.player_expanded = false;
+                return accept;
+            }
+            if (event.modifiers.control && (event.text == "f" || event.text == "F")) {
+                if (root.active_route == 7) {
+                    root.reader_search_open = !root.reader_search_open;
+                } else {
+                    root.active_route = 1;
+                    root.navigate(1);
+                }
+                return accept;
+            }
+            if (event.modifiers.control && (event.text == "t" || event.text == "T")) {
+                if (root.active_route == 7) {
+                    root.reader_toc_open = !root.reader_toc_open;
+                    return accept;
+                }
+            }
+            if (event.text == " " && root.show_mini_player) {
+                root.player_toggle_play();
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                if (root.player_expanded) {
+                    root.player_seek_back();
+                    return accept;
+                }
+                if (root.active_route == 7) {
+                    root.reader_prev_chapter();
+                    return accept;
+                }
+            }
+            if (event.text == Key.RightArrow) {
+                if (root.player_expanded) {
+                    root.player_seek_forward();
+                    return accept;
+                }
+                if (root.active_route == 7) {
+                    root.reader_next_chapter();
+                    return accept;
+                }
+            }
+            if (event.text == "[" && root.show_mini_player) {
+                root.player_set_speed(root.step_speed(root.player_speed, -1));
+                return accept;
+            }
+            if (event.text == "]" && root.show_mini_player) {
+                root.player_set_speed(root.step_speed(root.player_speed, 1));
+                return accept;
+            }
+            return reject;
+        }
+
+    // Full-focus Reader view (replaces shell chrome)
+    if root.active_route == 7 : ReaderView {
+        width: root.width;
+        height: root.height;
+        book_title: root.reader_book_title;
+        chapter_title: root.reader_chapter_title;
+        chapters: root.reader_chapters;
+        text_blocks: root.reader_text_blocks;
+        progress: root.reader_progress;
+        position_label: root.reader_position_label;
+        is_scanned_pdf: root.reader_is_scanned_pdf;
+        sync_notice: root.reader_sync_notice;
+        search_status: root.reader_search_status;
+        toc_open <=> root.reader_toc_open;
+        search_open <=> root.reader_search_open;
+        font_size_px <=> root.reader_font_size;
+        line_height <=> root.reader_line_height;
+        max_text_width_px <=> root.reader_max_width;
+        reader_theme_index <=> root.reader_theme_index;
+
+        back_clicked => {
+            root.active_route = 6;
+            root.navigate(6);
+        }
+        switch_to_listen => {
+            root.switch_read_to_listen();
+            root.player_expanded = true;
+        }
+        add_bookmark => { root.reader_add_bookmark(); }
+        select_chapter(id) => { root.reader_select_chapter(id); }
+        prev_chapter => { root.reader_prev_chapter(); }
+        next_chapter => { root.reader_next_chapter(); }
+        block_clicked(id) => { root.reader_block_clicked(id); }
+        search_submitted(q) => { root.reader_search_submitted(q); }
+        reader_theme_changed(idx) => { root.reader_theme_changed(idx); }
+        typography_changed(fs, lh, mw) => { root.reader_typography_changed(fs, lh, mw); }
+    }
+
+    // Main adaptive application shell
+    if root.active_route != 7 : VerticalLayout {
+        width: root.width;
+        height: root.height;
+
+        if root.is_mobile : MobileTopBar {
+            page_title: root.page_title_for_route(root.active_route);
+            active_route: root.active_route;
+            navigate(r) => {
+                root.active_route = r;
+                root.navigate(r);
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+
+            if !root.is_mobile : DesktopNavRail {
+                active_route: root.active_route;
+                has_works: root.work_count > 0;
+                work_count: root.work_count;
+                navigate(r) => {
+                    root.active_route = r;
+                    root.navigate(r);
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: Theme.bg;
+                clip: true;
+
+                if root.active_route == 0 : HomeView {
+                    width: parent.width;
+                    height: parent.height;
+                    continue_reading: root.continue_reading;
+                    continue_listening: root.continue_listening;
+                    recently_added: root.recently_added;
+                    favorites: root.favorites;
+                    has_any_works: root.work_count > 0;
+                    root_count: root.root_count;
+                    is_mobile: root.is_mobile;
+                    today_reading_label: root.today_reading_label;
+                    today_listening_label: root.today_listening_label;
+                    total_reading_label: root.total_reading_label;
+                    total_listening_label: root.total_listening_label;
+                    sessions_count_label: root.sessions_count_label;
+                    open_work(id) => { root.open_work(id); }
+                    open_settings_folders => {
+                        root.active_route = 5;
+                        root.navigate(5);
+                    }
+                    open_library => {
+                        root.active_route = 1;
+                        root.navigate(1);
+                    }
+                }
+
+                if root.active_route == 1 : LibraryView {
+                    width: parent.width;
+                    height: parent.height;
+                    works: root.all_works;
+                    search_query <=> root.search_query;
+                    format_filter <=> root.format_filter;
+                    sort_mode <=> root.sort_mode;
+                    is_loading: root.library_loading;
+                    is_mobile: root.is_mobile;
+                    error_message: root.library_error;
+                    search_changed(q) => { root.search_changed(q); }
+                    format_filter_changed(f) => { root.format_filter_changed(f); }
+                    sort_mode_changed(s) => { root.sort_mode_changed(s); }
+                    open_work(id) => { root.open_work(id); }
+                    open_settings_folders => {
+                        root.active_route = 5;
+                        root.navigate(5);
+                    }
+                }
+
+                if root.active_route == 2 : AuthorsView {
+                    width: parent.width;
+                    height: parent.height;
+                    authors: root.authors;
+                    selected_author_id: root.selected_author_id;
+                    selected_author_name: root.selected_author_name;
+                    selected_author_bio: root.selected_author_bio;
+                    selected_author_works: root.selected_author_works;
+                    is_mobile: root.is_mobile;
+                    select_author(id) => { root.select_author(id); }
+                    open_work(id) => { root.open_work(id); }
+                    open_settings_folders => {
+                        root.active_route = 5;
+                        root.navigate(5);
+                    }
+                }
+
+                if root.active_route == 3 : SeriesView {
+                    width: parent.width;
+                    height: parent.height;
+                    series_list: root.series_list;
+                    selected_series_id: root.selected_series_id;
+                    selected_series_name: root.selected_series_name;
+                    selected_series_description: root.selected_series_description;
+                    selected_series_works: root.selected_series_works;
+                    is_mobile: root.is_mobile;
+                    select_series(id) => { root.select_series(id); }
+                    open_work(id) => { root.open_work(id); }
+                    open_settings_folders => {
+                        root.active_route = 5;
+                        root.navigate(5);
+                    }
+                }
+
+                if root.active_route == 4 : FavoritesView {
+                    width: parent.width;
+                    height: parent.height;
+                    favorites: root.favorites;
+                    is_mobile: root.is_mobile;
+                    open_work(id) => { root.open_work(id); }
+                    open_library => {
+                        root.active_route = 1;
+                        root.navigate(1);
+                    }
+                }
+
+                if root.active_route == 5 : SettingsView {
+                    width: parent.width;
+                    height: parent.height;
+                    language_index <=> root.language_index;
+                    theme_mode_index <=> root.theme_mode_index;
+                    motion_pref_index <=> root.motion_pref_index;
+                    reader_theme_index <=> root.reader_theme_index;
+                    reader_font_size <=> root.reader_font_size;
+                    default_audio_speed <=> root.default_audio_speed;
+                    pause_on_disconnect <=> root.pause_on_disconnect;
+                    auto_sync_on_import <=> root.auto_sync_on_import;
+                    auto_scroll_while_listening <=> root.auto_scroll_while_listening;
+                    library_roots: root.library_roots;
+                    new_root_path <=> root.new_root_path;
+                    root_feedback: root.root_feedback;
+                    is_scanning: root.is_scanning;
+                    scan_progress: root.scan_progress;
+                    scan_status_label: root.scan_status_label;
+                    bookmarks_feedback: root.bookmarks_feedback;
+                    data_dir_label: root.data_dir_label;
+                    is_mobile: root.is_mobile;
+                    language_changed(idx) => { root.language_changed(idx); }
+                    theme_mode_changed(idx) => { root.theme_mode_changed(idx); }
+                    motion_pref_changed(idx) => { root.motion_pref_changed(idx); }
+                    reader_theme_changed(idx) => { root.reader_theme_changed(idx); }
+                    reader_font_size_changed(fs) => { root.reader_typography_changed(fs, root.reader_line_height, root.reader_max_width); }
+                    default_audio_speed_changed(sp) => { root.default_audio_speed_changed(sp); }
+                    pause_on_disconnect_changed(v) => { root.pause_on_disconnect_changed(v); }
+                    auto_sync_on_import_changed(v) => { root.auto_sync_on_import_changed(v); }
+                    auto_scroll_changed(v) => { root.auto_scroll_changed(v); }
+                    browse_library_folder => { root.browse_library_folder(); }
+                    add_library_root(p) => { root.add_library_root(p); }
+                    remove_library_root(id) => { root.remove_library_root(id); }
+                    open_root_location(p) => { root.open_root_location(p); }
+                    rescan_library => { root.rescan_library(); }
+                    cancel_scan => { root.cancel_scan(); }
+                    export_bookmarks => { root.export_bookmarks(); }
+                    import_bookmarks => { root.import_bookmarks(); }
+                }
+
+                if root.active_route == 6 : BookDetailView {
+                    width: parent.width;
+                    height: parent.height;
+                    work: root.selected_work;
+                    editions: root.selected_work_editions;
+                    bookmarks: root.selected_work_bookmarks;
+                    is_mobile: root.is_mobile;
+                    sync_status_label: root.selected_work_sync_status_label;
+                    back_clicked => {
+                        root.active_route = 1;
+                        root.navigate(1);
+                    }
+                    toggle_favorite(id) => { root.toggle_favorite(id); }
+                    read_clicked(id) => { root.open_reader(id); }
+                    listen_clicked(id) => {
+                        root.open_player(id);
+                        root.player_expanded = true;
+                    }
+                    sync_clicked(id) => { root.sync_work(id); }
+                    add_to_queue(id) => { root.add_to_queue(id); }
+                    unlink_edition(id) => { root.unlink_edition(id); }
+                    rename_bookmark(id, label) => { root.rename_bookmark(id, label); }
+                    delete_bookmark(id) => { root.delete_bookmark(id); }
+                    open_edition_location(id) => { root.open_edition_location(id); }
+                }
+            }
+        }
+
+        // Persistent mini-player (shown when active or playing)
+        if root.show_mini_player : MiniPlayerBar {
+            book_title: root.player_book_title;
+            author: root.player_author;
+            chapter_title: root.player_chapter_title;
+            is_playing: root.player_is_playing;
+            progress: root.player_progress;
+            elapsed_label: root.player_elapsed_label;
+            total_label: root.player_total_label;
+            compact: root.is_mobile;
+            has_cover_image: root.player_has_cover_image;
+            cover_image: root.player_cover_image;
+            toggle_play => { root.player_toggle_play(); }
+            seek_back => { root.player_seek_back(); }
+            seek_forward => { root.player_seek_forward(); }
+            expand_requested => { root.player_expanded = true; }
+            open_reader => {
+                root.switch_listen_to_read();
+                root.active_route = 7;
+                root.navigate(7);
+            }
+        }
+
+        if root.is_mobile : MobileBottomNav {
+            active_route: root.active_route;
+            navigate(r) => {
+                root.active_route = r;
+                root.navigate(r);
+            }
+        }
+    }
+
+    // Expandable full Audiobook Player overlay (9th screen)
+    ExpandedPlayerOverlay {
+        width: root.width;
+        height: root.height;
+        open: root.player_expanded;
+        book_title: root.player_book_title;
+        author: root.player_author;
+        chapter_title: root.player_chapter_title;
+        is_playing: root.player_is_playing;
+        progress: root.player_progress;
+        elapsed_label: root.player_elapsed_label;
+        total_label: root.player_total_label;
+        playback_speed: root.player_speed;
+        sleep_timer_minutes: root.player_sleep_timer;
+        is_mobile: root.is_mobile;
+        synced_blocks: root.player_synced_blocks;
+        sync_confidence_label: root.player_sync_confidence_label;
+        auto_scroll_enabled <=> root.auto_scroll_while_listening;
+        queue_items: root.queue_items;
+        has_cover_image: root.player_has_cover_image;
+        cover_image: root.player_cover_image;
+        close_requested => { root.player_expanded = false; }
+        toggle_play => { root.player_toggle_play(); }
+        seek_back => { root.player_seek_back(); }
+        seek_forward => { root.player_seek_forward(); }
+        prev_chapter => { root.player_prev_chapter(); }
+        next_chapter => { root.player_next_chapter(); }
+        prev_sentence => { root.player_prev_sentence(); }
+        next_sentence => { root.player_next_sentence(); }
+        toggle_auto_scroll(v) => { root.auto_scroll_changed(v); }
+        seek_to(frac) => { root.player_seek_to(frac); }
+        set_speed(sp) => { root.player_set_speed(sp); }
+        set_sleep_timer(m) => { root.player_set_sleep_timer(m); }
+        open_reader => {
+            root.switch_listen_to_read();
+            root.active_route = 7;
+            root.navigate(7);
+        }
+        queue_play(pos) => { root.queue_play(pos); }
+        queue_move_up(pos) => { root.queue_move_up(pos); }
+        queue_move_down(pos) => { root.queue_move_down(pos); }
+        queue_remove(pos) => { root.queue_remove(pos); }
+        queue_next_available => { root.queue_next_available(); }
+    }
+    }
+}

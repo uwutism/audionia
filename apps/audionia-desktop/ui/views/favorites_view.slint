@@ -1,0 +1,52 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiWorkItem } from "../types.slint";
+import { EmptyState } from "../components/common.slint";
+import { BookListRow } from "../components/book_card.slint";
+
+export component FavoritesView inherits Flickable {
+    content-width: root.width;
+    in property <[UiWorkItem]> favorites;
+    in property <bool> is_mobile: false;
+
+    callback open_work(string);
+    callback open_library();
+
+    VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 20px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: Strings.nav_favorites;
+                color: Theme.text_primary;
+                font-size: Theme.text_xl;
+                font-weight: 700;
+            }
+            Text {
+                text: Strings.favorites_subtitle;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.favorites.length == 0 : EmptyState {
+            title: Strings.favorites_empty_title;
+            message: Strings.favorites_empty_message;
+            action_label: Strings.browse_library;
+            action_clicked => { root.open_library(); }
+        }
+
+        if root.favorites.length > 0 : VerticalLayout {
+            spacing: 10px;
+            for item in root.favorites : BookListRow {
+                item: item;
+                clicked(id) => { root.open_work(id); }
+            }
+        }
+    }
+}

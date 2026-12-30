@@ -1,0 +1,796 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiQueueItem, UiTextBlockItem } from "../types.slint";
+import { AudioniaButton, FilterChip, ProgressBar } from "common.slint";
+
+export component MiniPlayerBar inherits Rectangle {
+    in property <string> book_title;
+    in property <string> author;
+    in property <string> chapter_title;
+    in property <bool> is_playing: false;
+    in property <float> progress: 0.0;
+    in property <string> elapsed_label: "0:00";
+    in property <string> total_label: "0:00";
+    in property <bool> compact: false;
+    in property <bool> has_cover_image: false;
+    in property <image> cover_image;
+
+    callback toggle_play();
+    callback seek_back();
+    callback seek_forward();
+    callback expand_requested();
+    callback open_reader();
+
+    height: Theme.mini_player_height;
+    background: Theme.surface;
+
+    Rectangle {
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    ProgressBar {
+        x: 0px;
+        y: 1px;
+        width: parent.width;
+        height: 3px;
+        value: root.progress;
+        fill_color: Theme.accent;
+    }
+
+    // Desktop 3-zone layout: Left info | CENTERED transport | Right time & actions
+    if !root.compact : Rectangle {
+        width: parent.width;
+        height: parent.height;
+
+        // Left zone: cover + title/chapter
+        Rectangle {
+            x: 20px;
+            y: 0px;
+            width: min(320px, parent.width * 0.30);
+            height: parent.height;
+            clip: true;
+
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+
+                Rectangle {
+                    width: 36px;
+                    height: 48px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: Theme.radius_cover;
+                    background: Theme.surface_secondary;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    clip: true;
+
+                    if root.has_cover_image : Image {
+                        source: root.cover_image;
+                        width: parent.width;
+                        height: parent.height;
+                        image-fit: cover;
+                    }
+                    if !root.has_cover_image : Text {
+                        text: "Au";
+                        color: Theme.text_secondary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+
+                    Text {
+                        text: root.book_title != "" ? root.book_title : Strings.player_nothing_playing;
+                        color: Theme.text_primary;
+                        font-size: Theme.text_base;
+                        font-weight: 600;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.chapter_title != ""
+                            ? "\{root.chapter_title}"
+                            : (root.author != "" ? root.author : Strings.player_select_prompt);
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.expand_requested(); }
+            }
+        }
+
+        // Center zone: dead-center transport controls on horizontal midline
+        HorizontalLayout {
+            x: (parent.width - self.width) / 2;
+            y: 0px;
+            height: parent.height;
+            spacing: 8px;
+            alignment: center;
+
+            AudioniaButton {
+                y: (parent.height - self.height) / 2;
+                text: Strings.player_seek_back;
+                compact: true;
+                clicked => { root.seek_back(); }
+            }
+
+            AudioniaButton {
+                y: (parent.height - self.height) / 2;
+                text: root.is_playing ? Strings.player_pause : Strings.player_play;
+                primary: true;
+                compact: true;
+                clicked => { root.toggle_play(); }
+            }
+
+            AudioniaButton {
+                y: (parent.height - self.height) / 2;
+                text: Strings.player_seek_forward;
+                compact: true;
+                clicked => { root.seek_forward(); }
+            }
+        }
+
+        // Right zone: elapsed/total + Read + Expand
+        HorizontalLayout {
+            x: parent.width - self.width - 20px;
+            y: 0px;
+            height: parent.height;
+            spacing: 8px;
+            alignment: end;
+
+            Text {
+                text: "\{root.elapsed_label} / \{root.total_label}";
+                color: Theme.text_secondary;
+                font-size: Theme.text_xs;
+                vertical-alignment: center;
+            }
+
+            AudioniaButton {
+                y: (parent.height - self.height) / 2;
+                text: Strings.player_read;
+                compact: true;
+                clicked => { root.open_reader(); }
+            }
+
+            AudioniaButton {
+                y: (parent.height - self.height) / 2;
+                text: Strings.player_expand;
+                ghost: true;
+                compact: true;
+                clicked => { root.expand_requested(); }
+            }
+        }
+    }
+
+    // Compact / mobile layout
+    if root.compact : HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: space-between;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            clip: true;
+
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: start;
+
+                Rectangle {
+                    width: 34px;
+                    height: 44px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: Theme.radius_cover;
+                    background: Theme.surface_secondary;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    clip: true;
+
+                    if root.has_cover_image : Image {
+                        source: root.cover_image;
+                        width: parent.width;
+                        height: parent.height;
+                        image-fit: cover;
+                    }
+                    if !root.has_cover_image : Text {
+                        text: "Au";
+                        color: Theme.text_secondary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+
+                    Text {
+                        text: root.book_title != "" ? root.book_title : Strings.player_nothing_playing;
+                        color: Theme.text_primary;
+                        font-size: Theme.text_base;
+                        font-weight: 600;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.elapsed_label + " / " + root.total_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_xs;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.expand_requested(); }
+            }
+        }
+
+        AudioniaButton {
+            y: (parent.height - self.height) / 2;
+            text: root.is_playing ? Strings.player_pause : Strings.player_play;
+            primary: true;
+            compact: true;
+            clicked => { root.toggle_play(); }
+        }
+
+        AudioniaButton {
+            y: (parent.height - self.height) / 2;
+            text: Strings.player_expand;
+            ghost: true;
+            compact: true;
+            clicked => { root.expand_requested(); }
+        }
+    }
+}
+
+export component ExpandedPlayerOverlay inherits Rectangle {
+    in property <bool> open: false;
+    in property <string> book_title;
+    in property <string> author;
+    in property <string> chapter_title;
+    in property <bool> is_playing: false;
+    in property <float> progress: 0.0;
+    in property <string> elapsed_label: "0:00";
+    in property <string> total_label: "0:00";
+    in property <float> playback_speed: 1.0;
+    in property <int> sleep_timer_minutes: 0;
+    in property <bool> is_mobile: false;
+    in property <[UiTextBlockItem]> synced_blocks;
+    in property <string> sync_confidence_label: "";
+    in-out property <bool> auto_scroll_enabled: true;
+    in property <[UiQueueItem]> queue_items;
+    in property <bool> has_cover_image: false;
+    in property <image> cover_image;
+
+    callback close_requested();
+    callback toggle_play();
+    callback seek_back();
+    callback seek_forward();
+    callback prev_chapter();
+    callback next_chapter();
+    callback prev_sentence();
+    callback next_sentence();
+    callback toggle_auto_scroll(bool);
+    callback seek_to(float);
+    callback set_speed(float);
+    callback set_sleep_timer(int);
+    callback open_reader();
+    callback queue_play(int);
+    callback queue_move_up(int);
+    callback queue_move_down(int);
+    callback queue_remove(int);
+    callback queue_next_available();
+
+    if root.open : Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        background: Theme.bg;
+
+        FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.close_requested();
+                    return accept;
+                }
+                return reject;
+            }
+        }
+
+        VerticalLayout {
+            width: root.width;
+            height: root.height;
+            spacing: 0px;
+
+            // Pinned top header bar (never scrolls off or clips on right)
+            Rectangle {
+                height: 56px;
+                background: Theme.surface;
+
+                HorizontalLayout {
+                    padding-left: root.is_mobile ? 16px : 24px;
+                    padding-right: root.is_mobile ? 16px : 24px;
+                    alignment: space-between;
+                    spacing: 12px;
+
+                    Text {
+                        text: Strings.player_title;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        AudioniaButton {
+                            y: (parent.height - self.height) / 2;
+                            text: Strings.player_read_this_book;
+                            primary: true;
+                            compact: true;
+                            clicked => {
+                                root.close_requested();
+                                root.open_reader();
+                            }
+                        }
+                        AudioniaButton {
+                            y: (parent.height - self.height) / 2;
+                            text: Strings.close;
+                            compact: true;
+                            clicked => { root.close_requested(); }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            Flickable {
+                vertical-stretch: 1;
+                content-width: root.width;
+                content-height: player-body.preferred-height;
+
+                player-body := VerticalLayout {
+                    width: root.width;
+                    padding-left: root.is_mobile ? 16px : 28px;
+                    padding-right: root.is_mobile ? 16px : 28px;
+                    padding-top: 24px;
+                    padding-bottom: 32px;
+                    spacing: 20px;
+                    alignment: start;
+
+                // Main content centered
+                HorizontalLayout {
+                    alignment: center;
+                    VerticalLayout {
+                        width: min(560px, root.width - (root.is_mobile ? 32px : 56px));
+                        spacing: 20px;
+
+                        // Cover frame
+                        HorizontalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: root.is_mobile ? 200px : 240px;
+                                height: root.is_mobile ? 220px : 260px;
+                                border-radius: Theme.radius_lg;
+                                background: Theme.surface_secondary;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                clip: true;
+
+                                if root.has_cover_image : Image {
+                                    source: root.cover_image;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    image-fit: cover;
+                                }
+
+                                if !root.has_cover_image : VerticalLayout {
+                                    padding: 20px;
+                                    alignment: space-between;
+                                    Text {
+                                        text: Strings.player_audiobook;
+                                        color: Theme.text_secondary;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: root.book_title != "" ? root.book_title : Strings.player_no_selected;
+                                        color: Theme.text_primary;
+                                        font-size: 20px;
+                                        font-weight: 700;
+                                        wrap: word-wrap;
+                                    }
+                                    Text {
+                                        text: root.author;
+                                        color: Theme.text_secondary;
+                                        font-size: 13px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Metadata
+                        VerticalLayout {
+                            spacing: 4px;
+                            Text {
+                                text: root.book_title != "" ? root.book_title : Strings.player_nothing_playing;
+                                color: Theme.text_primary;
+                                font-size: Theme.text_xl;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: root.author != "" ? root.author : Strings.player_select_from_library;
+                                color: Theme.text_secondary;
+                                font-size: Theme.text_base;
+                                horizontal-alignment: center;
+                                wrap: word-wrap;
+                            }
+                            if root.chapter_title != "" : Text {
+                                text: root.chapter_title;
+                                color: Theme.accent;
+                                font-size: Theme.text_sm;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                        }
+
+                        // Interactive seek bar
+                        VerticalLayout {
+                            spacing: 6px;
+                            Rectangle {
+                                height: 24px;
+                                background: transparent;
+
+                                ProgressBar {
+                                    y: (parent.height - self.height) / 2;
+                                    width: parent.width;
+                                    height: 6px;
+                                    value: root.progress;
+                                    fill_color: Theme.accent;
+                                }
+
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        if (self.width > 0px) {
+                                            root.seek_to(clamp(self.mouse-x / self.width, 0.0, 1.0));
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text {
+                                    text: root.elapsed_label;
+                                    color: Theme.text_secondary;
+                                    font-size: Theme.text_sm;
+                                }
+                                Text {
+                                    text: root.total_label;
+                                    color: Theme.text_secondary;
+                                    font-size: Theme.text_sm;
+                                }
+                            }
+                        }
+
+                        // Primary transport controls (aligned on horizontal midline)
+                        HorizontalLayout {
+                            height: 48px;
+                            alignment: center;
+                            spacing: 10px;
+
+                            AudioniaButton { y: (parent.height - self.height) / 2; text: Strings.player_prev; compact: true; clicked => { root.prev_chapter(); } }
+                            AudioniaButton { y: (parent.height - self.height) / 2; text: Strings.player_seek_back; compact: true; clicked => { root.seek_back(); } }
+                            AudioniaButton {
+                                y: (parent.height - self.height) / 2;
+                                text: root.is_playing ? Strings.player_pause : Strings.player_play;
+                                primary: true;
+                                clicked => { root.toggle_play(); }
+                            }
+                            AudioniaButton { y: (parent.height - self.height) / 2; text: Strings.player_seek_forward; compact: true; clicked => { root.seek_forward(); } }
+                            AudioniaButton { y: (parent.height - self.height) / 2; text: Strings.player_next; compact: true; clicked => { root.next_chapter(); } }
+                        }
+
+                        // Speed selector (0.5x to 3.0x)
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: Strings.player_speed;
+                                color: Theme.text_secondary;
+                                font-size: Theme.text_sm;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: center;
+                                FilterChip { label: "0.5x"; active: root.playback_speed == 0.5; clicked => { root.set_speed(0.5); } }
+                                FilterChip { label: "0.8x"; active: root.playback_speed == 0.8; clicked => { root.set_speed(0.8); } }
+                                FilterChip { label: "1.0x"; active: root.playback_speed == 1.0; clicked => { root.set_speed(1.0); } }
+                                FilterChip { label: "1.25x"; active: root.playback_speed == 1.25; clicked => { root.set_speed(1.25); } }
+                                FilterChip { label: "1.5x"; active: root.playback_speed == 1.5; clicked => { root.set_speed(1.5); } }
+                                FilterChip { label: "2.0x"; active: root.playback_speed == 2.0; clicked => { root.set_speed(2.0); } }
+                                FilterChip { label: "3.0x"; active: root.playback_speed == 3.0; clicked => { root.set_speed(3.0); } }
+                            }
+                        }
+
+                        // Sleep timer selector
+                        VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: Strings.player_sleep_timer;
+                                color: Theme.text_secondary;
+                                font-size: Theme.text_sm;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: center;
+                                FilterChip { label: Strings.off_label; active: root.sleep_timer_minutes == 0; clicked => { root.set_sleep_timer(0); } }
+                                FilterChip { label: Strings.player_sleep_15; active: root.sleep_timer_minutes == 15; clicked => { root.set_sleep_timer(15); } }
+                                FilterChip { label: Strings.player_sleep_30; active: root.sleep_timer_minutes == 30; clicked => { root.set_sleep_timer(30); } }
+                                FilterChip { label: Strings.player_sleep_45; active: root.sleep_timer_minutes == 45; clicked => { root.set_sleep_timer(45); } }
+                                FilterChip { label: Strings.player_sleep_60; active: root.sleep_timer_minutes == 60; clicked => { root.set_sleep_timer(60); } }
+                            }
+                        }
+
+                        // Synchronized text section
+                        VerticalLayout {
+                            spacing: 10px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                spacing: 8px;
+
+                                Text {
+                                    text: Strings.player_synced_text;
+                                    color: Theme.text_primary;
+                                    font-size: Theme.text_sm;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+
+                                if root.sync_confidence_label != "" : Text {
+                                    text: root.sync_confidence_label;
+                                    color: Theme.text_secondary;
+                                    font-size: Theme.text_xs;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: start;
+
+                                AudioniaButton {
+                                    text: Strings.player_prev_sentence;
+                                    compact: true;
+                                    clicked => { root.prev_sentence(); }
+                                }
+                                AudioniaButton {
+                                    text: Strings.player_next_sentence;
+                                    compact: true;
+                                    clicked => { root.next_sentence(); }
+                                }
+                                FilterChip {
+                                    label: root.auto_scroll_enabled ? Strings.player_auto_scroll_on : Strings.player_auto_scroll_off;
+                                    active: root.auto_scroll_enabled;
+                                    clicked => {
+                                        root.auto_scroll_enabled = !root.auto_scroll_enabled;
+                                        root.toggle_auto_scroll(root.auto_scroll_enabled);
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 180px;
+                                background: Theme.surface;
+                                border-radius: Theme.radius_md;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                clip: true;
+
+                                if root.synced_blocks.length == 0 : VerticalLayout {
+                                    padding: 20px;
+                                    alignment: center;
+                                    Text {
+                                        text: Strings.player_no_synced_text;
+                                        color: Theme.text_secondary;
+                                        font-size: Theme.text_sm;
+                                        horizontal-alignment: center;
+                                        wrap: word-wrap;
+                                    }
+                                }
+
+                                if root.synced_blocks.length > 0 : Flickable {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    content-width: self.width;
+
+                                    VerticalLayout {
+                                        width: parent.width;
+                                        padding: 12px;
+                                        spacing: 8px;
+                                        alignment: start;
+
+                                        for block in root.synced_blocks : Rectangle {
+                                            border-radius: Theme.radius_sm;
+                                            background: block.is_highlighted ? Theme.reader_highlight : transparent;
+
+                                            if block.is_highlighted : Rectangle {
+                                                x: 0px;
+                                                y: 4px;
+                                                width: 3px;
+                                                height: parent.height - 8px;
+                                                border-radius: 2px;
+                                                background: Theme.accent;
+                                            }
+
+                                            HorizontalLayout {
+                                                padding-left: block.is_highlighted ? 10px : 4px;
+                                                padding-right: 8px;
+                                                padding-top: 6px;
+                                                padding-bottom: 6px;
+
+                                                Text {
+                                                    text: block.text;
+                                                    color: block.is_highlighted ? Theme.text_primary : Theme.text_secondary;
+                                                    font-size: Theme.text_sm;
+                                                    font-weight: block.is_highlighted ? 600 : 400;
+                                                    wrap: word-wrap;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Playback queue panel
+                        VerticalLayout {
+                            spacing: 10px;
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                spacing: 8px;
+
+                                Text {
+                                    text: Strings.queue_title;
+                                    color: Theme.text_primary;
+                                    font-size: Theme.text_sm;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+
+                                AudioniaButton {
+                                    text: Strings.queue_next;
+                                    compact: true;
+                                    enabled: root.queue_items.length > 0;
+                                    clicked => { root.queue_next_available(); }
+                                }
+                            }
+
+                            Rectangle {
+                                background: Theme.surface;
+                                border-radius: Theme.radius_md;
+                                border-width: 1px;
+                                border-color: Theme.border;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+
+                                    if root.queue_items.length == 0 : Text {
+                                        text: Strings.queue_empty;
+                                        color: Theme.text_secondary;
+                                        font-size: Theme.text_sm;
+                                        wrap: word-wrap;
+                                    }
+
+                                    for qitem[idx] in root.queue_items : Rectangle {
+                                        background: Theme.bg;
+                                        border-radius: Theme.radius_sm;
+                                        border-width: 1px;
+                                        border-color: Theme.border;
+
+                                        HorizontalLayout {
+                                            padding: 8px;
+                                            spacing: 8px;
+                                            alignment: space-between;
+
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                spacing: 2px;
+                                                alignment: center;
+                                                Text {
+                                                    text: "\{idx + 1}. \{qitem.title}";
+                                                    color: qitem.is_available ? Theme.text_primary : Theme.text_secondary;
+                                                    font-size: Theme.text_sm;
+                                                    font-weight: 600;
+                                                    overflow: elide;
+                                                }
+                                                Text {
+                                                    text: qitem.is_available ? qitem.author : Strings.queue_unavailable;
+                                                    color: qitem.is_available ? Theme.text_secondary : Theme.danger;
+                                                    font-size: Theme.text_xs;
+                                                    overflow: elide;
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                spacing: 4px;
+                                                alignment: end;
+                                                AudioniaButton {
+                                                    text: Strings.player_play;
+                                                    compact: true;
+                                                    min-width: 48px;
+                                                    enabled: qitem.is_available;
+                                                    clicked => { root.queue_play(qitem.position); }
+                                                }
+                                                AudioniaButton {
+                                                    text: Strings.queue_up;
+                                                    compact: true;
+                                                    ghost: true;
+                                                    min-width: 36px;
+                                                    enabled: idx > 0;
+                                                    clicked => { root.queue_move_up(qitem.position); }
+                                                }
+                                                AudioniaButton {
+                                                    text: Strings.queue_down;
+                                                    compact: true;
+                                                    ghost: true;
+                                                    min-width: 36px;
+                                                    enabled: idx + 1 < root.queue_items.length;
+                                                    clicked => { root.queue_move_down(qitem.position); }
+                                                }
+                                                AudioniaButton {
+                                                    text: Strings.remove;
+                                                    compact: true;
+                                                    danger: true;
+                                                    min-width: 48px;
+                                                    clicked => { root.queue_remove(qitem.position); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+}

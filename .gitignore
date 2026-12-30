@@ -1,0 +1,39 @@
+# Build artifacts
+/target
+apps/audionia-android/target
+apps/audionia-android/.gradle
+apps/audionia-android/build
+apps/audionia-android/app/build
+apps/audionia-android/local.properties
+apps/audionia-tailscale-android/target
+apps/audionia-tailscale-android/.gradle
+apps/audionia-tailscale-android/build
+apps/audionia-tailscale-android/app/build
+apps/audionia-tailscale-android/local.properties
+**/*.apk
+**/*.aab
+**/*.so
+**/*.exe
+**/*.zip
+
+# Local SQLite databases and runtime state
+*.db
+*.db-wal
+*.db-shm
+/data
+/cache
+/logs
+
+# IDE and OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Stage 11 release bundles and benchmark caches
+/dist
+/release
+/release-tailscale
+/benchmarks/cache
+/benchmarks/audio_tmp

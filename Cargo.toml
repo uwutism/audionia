@@ -1,0 +1,67 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/audionia-domain",
+    "crates/audionia-db",
+    "crates/audionia-formats",
+    "crates/audionia-audio",
+    "crates/audionia-sync",
+    "crates/audionia-library",
+    "crates/audionia-app",
+    "crates/audionia-remote",
+    "apps/audionia-desktop",
+    "apps/audionia-tailscale-desktop",
+]
+# Keep the Android cdylib crates outside the root workspace so desktop Slint
+# features (backend-winit, renderer-skia) do not unify into Android builds.
+exclude = ["apps/audionia-android", "apps/audionia-tailscale-android"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Audionia Contributors"]
+
+[workspace.dependencies]
+audionia-domain = { path = "crates/audionia-domain" }
+audionia-db = { path = "crates/audionia-db" }
+audionia-formats = { path = "crates/audionia-formats" }
+audionia-audio = { path = "crates/audionia-audio" }
+audionia-sync = { path = "crates/audionia-sync" }
+audionia-library = { path = "crates/audionia-library" }
+audionia-app = { path = "crates/audionia-app" }
+audionia-remote = { path = "crates/audionia-remote" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time"] }
+sqlx = { version = "0.9.1", features = ["sqlite", "runtime-tokio", "migrate", "uuid"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+slint-build = "1.19.1"
+
+# Wave 1 core engine dependencies
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "aac", "flac", "pcm", "vorbis", "isomp4", "ogg", "wav"] }
+symphonia-opus = "0.1.3"
+rodio = "0.23.0"
+lofty = "0.25.5"
+quick-xml = "0.41.0"
+encoding_rs = "0.8.44"
+base64 = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+lopdf = "0.34"
+
+# Wave 2 library & filesystem dependencies
+walkdir = "2.5.1"
+notify = "9.0.0"
+sha2 = "0.11"
+hex = "0.4.3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

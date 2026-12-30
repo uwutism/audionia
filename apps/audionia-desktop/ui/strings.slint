@@ -1,0 +1,218 @@
+// Centralized localized UI strings (EN / RU), populated at runtime by src/i18n.rs.
+
+export global Strings {
+    // App & navigation
+    in-out property <string> app_name: "Audionia";
+    in-out property <string> app_tagline: "Digital library";
+    in-out property <string> nav_collection: "Collection";
+    in-out property <string> nav_home: "Home";
+    in-out property <string> nav_library: "Library";
+    in-out property <string> nav_authors: "Authors";
+    in-out property <string> nav_series: "Series";
+    in-out property <string> nav_favorites: "Favorites";
+    in-out property <string> nav_settings: "Settings";
+    in-out property <string> nav_fav_short: "Fav";
+    in-out property <string> page_book_details: "Book Details";
+    in-out property <string> page_reader: "Reader";
+    in-out property <string> works_indexed_suffix: "works indexed";
+
+    // Common controls & labels
+    in-out property <string> close: "Close";
+    in-out property <string> back: "Back";
+    in-out property <string> save: "Save";
+    in-out property <string> cancel: "Cancel";
+    in-out property <string> edit: "Edit";
+    in-out property <string> delete: "Delete";
+    in-out property <string> open: "Open";
+    in-out property <string> remove: "Remove";
+    in-out property <string> loading_library: "Loading library...";
+    in-out property <string> loading_catalog: "Loading your local catalog...";
+    in-out property <string> search_library_placeholder: "Search library...";
+    in-out property <string> search_by_title_author: "Search by title or author...";
+    in-out property <string> search_in_book: "Search in this book...";
+    in-out property <string> unknown_author: "Unknown author";
+    in-out property <string> format_ebook: "Ebook";
+    in-out property <string> format_audio: "Audio";
+    in-out property <string> format_synced: "Synced";
+    in-out property <string> status_reading: "Reading";
+    in-out property <string> status_listening: "Listening";
+    in-out property <string> not_started: "Not started";
+    in-out property <string> on_label: "On";
+    in-out property <string> off_label: "Off";
+    in-out property <string> open_library_folders: "Open library folders";
+    in-out property <string> browse_library: "Browse library";
+
+    // Home view
+    in-out property <string> home_subtitle: "One library for reading and listening.";
+    in-out property <string> home_empty_title: "Your library is empty";
+    in-out property <string> home_no_indexed_title: "No indexed books yet";
+    in-out property <string> home_empty_message: "Add a local folder containing ebooks or audiobooks to begin reading and listening offline. Your files stay on your device.";
+    in-out property <string> home_no_indexed_message: "Library folders are configured, but no works have been indexed into the local catalog yet.";
+    in-out property <string> home_continue_reading: "Continue reading";
+    in-out property <string> home_continue_listening: "Continue listening";
+    in-out property <string> home_recently_added: "Recently added";
+    in-out property <string> home_stats_title: "Activity (last 7 days)";
+
+    // Library view
+    in-out property <string> library_grid: "Grid";
+    in-out property <string> library_list: "List";
+    in-out property <string> library_book_singular: "1 book shown";
+    in-out property <string> library_books_suffix: "books shown";
+    in-out property <string> library_filter_all: "All";
+    in-out property <string> library_filter_ebooks: "Ebooks";
+    in-out property <string> library_filter_audiobooks: "Audiobooks";
+    in-out property <string> library_filter_synced: "Synced";
+    in-out property <string> library_sort_label: "Sort:";
+    in-out property <string> library_sort_title: "Title";
+    in-out property <string> library_sort_author: "Author";
+    in-out property <string> library_sort_recent: "Recent";
+    in-out property <string> library_no_match_title: "No matching books";
+    in-out property <string> library_empty_title: "No books in your library";
+    in-out property <string> library_no_match_message: "Try clearing your search or choosing a different format filter.";
+    in-out property <string> library_empty_message: "Add a local folder containing EPUB, FB2, PDF, TXT, MP3, M4B, or FLAC files in Settings.";
+    in-out property <string> library_reset_filters: "Reset filters";
+
+    // Authors view
+    in-out property <string> authors_subtitle: "Browse authors and narrators indexed from your library.";
+    in-out property <string> authors_empty_title: "No authors indexed yet";
+    in-out property <string> authors_empty_message: "Authors and narrators will appear here once books are scanned from your local folders.";
+    in-out property <string> authors_select_prompt: "Select an author";
+    in-out property <string> authors_works_header: "Works";
+    in-out property <string> authors_no_linked_works: "No linked works for this author.";
+    in-out property <string> author_works_suffix: "works";
+
+    // Series view
+    in-out property <string> series_subtitle: "Follow multi-book collections in reading order.";
+    in-out property <string> series_empty_title: "No series indexed yet";
+    in-out property <string> series_empty_message: "Multi-book series will appear here once metadata is extracted from your library folders.";
+    in-out property <string> series_select_prompt: "Select a series";
+    in-out property <string> series_reading_order: "Reading order";
+    in-out property <string> series_no_linked_works: "No books linked to this series yet.";
+    in-out property <string> series_books_suffix: "books in series";
+
+    // Favorites view
+    in-out property <string> favorites_subtitle: "Books you marked for quick access.";
+    in-out property <string> favorites_empty_title: "No favorites yet";
+    in-out property <string> favorites_empty_message: "Open any book in your library and mark it as a favorite to keep it on this shelf.";
+
+    // Book detail view
+    in-out property <string> detail_back_to_library: "Back to library";
+    in-out property <string> detail_favorited: "Favorited";
+    in-out property <string> detail_add_favorite: "Add to favorites";
+    in-out property <string> detail_read: "Read";
+    in-out property <string> detail_listen: "Listen";
+    in-out property <string> detail_sync: "Sync";
+    in-out property <string> detail_synced: "Synced";
+    in-out property <string> detail_add_to_queue: "Add to queue";
+    in-out property <string> detail_reading_progress: "Reading progress";
+    in-out property <string> detail_listening_progress: "Listening progress";
+    in-out property <string> detail_description: "Description";
+    in-out property <string> detail_editions: "Available editions";
+    in-out property <string> detail_no_editions: "No edition files attached to this work yet.";
+    in-out property <string> detail_narrated_by: "Narrated by";
+    in-out property <string> detail_open_folder: "Open folder";
+    in-out property <string> detail_unlink: "Unlink";
+    in-out property <string> detail_bookmarks: "Bookmarks and notes";
+    in-out property <string> detail_no_bookmarks: "No bookmarks saved for this book yet.";
+    in-out property <string> detail_rename_placeholder: "Bookmark label";
+
+    // Reader view
+    in-out property <string> reader_contents: "Contents";
+    in-out property <string> reader_find: "Find";
+    in-out property <string> reader_bookmark: "Bookmark";
+    in-out property <string> reader_listen: "Listen";
+    in-out property <string> reader_scanned_pdf_notice: "This PDF appears to be scanned images without embedded text. OCR is planned for a future update.";
+    in-out property <string> reader_toc_title: "Table of contents";
+    in-out property <string> reader_no_chapters: "No chapters available for this edition yet.";
+    in-out property <string> reader_empty_message: "Open an indexed ebook edition to begin reading here. Typography, reading theme, and chapter navigation are ready.";
+    in-out property <string> reader_appearance: "Reading appearance";
+    in-out property <string> reader_page_theme: "Page theme";
+    in-out property <string> theme_light: "Light";
+    in-out property <string> theme_dark: "Dark";
+    in-out property <string> theme_sepia: "Sepia";
+    in-out property <string> theme_system: "System";
+    in-out property <string> reader_font_size_label: "Font size:";
+    in-out property <string> reader_line_height: "Line height";
+    in-out property <string> reader_column_width: "Column width";
+    in-out property <string> reader_width_narrow: "Narrow";
+    in-out property <string> reader_width_medium: "Medium";
+    in-out property <string> reader_width_wide: "Wide";
+    in-out property <string> reader_prev: "Prev";
+    in-out property <string> reader_next: "Next";
+
+    // Audio player & queue
+    in-out property <string> player_nothing_playing: "Nothing playing";
+    in-out property <string> player_select_prompt: "Select an audiobook to listen";
+    in-out property <string> player_select_from_library: "Select an audiobook from your library";
+    in-out property <string> player_play: "Play";
+    in-out property <string> player_pause: "Pause";
+    in-out property <string> player_read: "Read";
+    in-out property <string> player_expand: "Expand";
+    in-out property <string> player_title: "Audiobook Player";
+    in-out property <string> player_audiobook: "Audiobook";
+    in-out property <string> player_no_selected: "No audiobook selected";
+    in-out property <string> player_read_this_book: "Read this book";
+    in-out property <string> player_prev: "Prev";
+    in-out property <string> player_next: "Next";
+    in-out property <string> player_seek_back: "-15s";
+    in-out property <string> player_seek_forward: "+30s";
+    in-out property <string> player_speed: "Playback speed";
+    in-out property <string> player_sleep_timer: "Sleep timer";
+    in-out property <string> player_sleep_15: "15 min";
+    in-out property <string> player_sleep_30: "30 min";
+    in-out property <string> player_sleep_45: "45 min";
+    in-out property <string> player_sleep_60: "60 min";
+    in-out property <string> player_synced_text: "Synchronized text";
+    in-out property <string> player_prev_sentence: "Prev sentence";
+    in-out property <string> player_next_sentence: "Next sentence";
+    in-out property <string> player_auto_scroll_on: "Auto-scroll: On";
+    in-out property <string> player_auto_scroll_off: "Auto-scroll: Off";
+    in-out property <string> player_no_synced_text: "No synchronized text available for this audiobook yet. Link and sync an ebook edition to follow along here.";
+    in-out property <string> queue_title: "Playback queue";
+    in-out property <string> queue_empty: "Queue is empty. Add an audiobook from its details page.";
+    in-out property <string> queue_next: "Next in queue";
+    in-out property <string> queue_up: "Up";
+    in-out property <string> queue_down: "Down";
+    in-out property <string> queue_unavailable: "Unavailable";
+
+    // Settings view
+    in-out property <string> settings_subtitle: "All preferences are stored locally in SQLite.";
+    in-out property <string> settings_appearance: "Appearance";
+    in-out property <string> settings_language: "Language";
+    in-out property <string> settings_language_subtitle: "Choose the interface language.";
+    in-out property <string> settings_theme_mode: "Theme mode";
+    in-out property <string> settings_theme_subtitle: "Follow your system appearance or choose a fixed theme.";
+    in-out property <string> settings_motion: "Motion";
+    in-out property <string> settings_motion_subtitle: "Reduce or disable interface transitions.";
+    in-out property <string> settings_motion_normal: "Normal";
+    in-out property <string> settings_motion_reduced: "Reduced";
+    in-out property <string> settings_folders: "Library folders";
+    in-out property <string> settings_folders_desc: "Local directories scanned for ebooks and audiobooks. Files remain untouched on disk.";
+    in-out property <string> settings_folder_placeholder: "Enter folder path (for example D:\\Books)";
+    in-out property <string> settings_browse: "Browse";
+    in-out property <string> settings_add_folder: "Add folder";
+    in-out property <string> settings_rescan: "Rescan library";
+    in-out property <string> settings_scanning: "Scanning...";
+    in-out property <string> settings_cancel_scan: "Cancel scan";
+    in-out property <string> settings_no_folders: "No library folders added yet.";
+    in-out property <string> settings_reader_defaults: "Reader defaults";
+    in-out property <string> settings_default_page_theme: "Default page theme";
+    in-out property <string> settings_default_font_size: "Default font size";
+    in-out property <string> settings_audio_defaults: "Audio defaults";
+    in-out property <string> settings_default_speed: "Default playback speed";
+    in-out property <string> settings_pause_disconnect: "Pause when headphones disconnect";
+    in-out property <string> settings_sync_title: "Synchronization";
+    in-out property <string> settings_auto_sync: "Auto-sync on import";
+    in-out property <string> settings_auto_sync_subtitle: "Automatically align matching ebook and audiobook editions when scanning.";
+    in-out property <string> settings_auto_scroll: "Auto-scroll while listening";
+    in-out property <string> settings_auto_scroll_subtitle: "Keep the highlighted passage centered during synchronized playback.";
+    in-out property <string> settings_bookmarks_title: "Bookmarks backup";
+    in-out property <string> settings_bookmarks_subtitle: "Export or import all bookmarks as JSON in your local data directory.";
+    in-out property <string> settings_export_bookmarks: "Export bookmarks";
+    in-out property <string> settings_import_bookmarks: "Import bookmarks";
+    in-out property <string> settings_storage_about: "Storage and about";
+    in-out property <string> settings_data_dir: "Local data directory";
+    in-out property <string> settings_not_initialized: "Not initialized";
+    in-out property <string> settings_about_subtitle: "Offline-first ebook reader and audiobook player with local SQLite catalog and sync.";
+    in-out property <string> settings_shortcuts_hint: "Shortcuts: Space play/pause, Left/Right seek or chapter, [ / ] speed, Ctrl+F search, Ctrl+T contents, Esc close player.";
+}

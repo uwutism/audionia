@@ -1,0 +1,252 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+
+component RailItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 40px;
+    border-radius: Theme.radius_md;
+    background: active ? Theme.accent_subtle : (touch.has-hover ? Theme.surface_hover : transparent);
+    border-width: focus_scope.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+
+    animate background { duration: Theme.dur_fast; }
+
+    forward-focus: focus_scope;
+    focus_scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    accessible-role: button;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: start;
+
+        // Quiet geometric active indicator
+        Rectangle {
+            width: 3px;
+            height: 16px;
+            border-radius: 2px;
+            y: (parent.height - self.height) / 2;
+            background: root.active ? Theme.accent : transparent;
+        }
+
+        Text {
+            text: root.label;
+            color: active ? Theme.accent : Theme.text_primary;
+            font-size: Theme.text_base;
+            font-weight: active ? 600 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component DesktopNavRail inherits Rectangle {
+    in property <int> active_route: 0;
+    in property <bool> has_works: false;
+    in property <int> work_count: 0;
+    callback navigate(int);
+
+    width: Theme.rail_width;
+    background: Theme.surface;
+
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        height: parent.height;
+        background: Theme.border;
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 6px;
+        alignment: space-between;
+
+        VerticalLayout {
+            spacing: 20px;
+
+            VerticalLayout {
+                padding-left: 8px;
+                spacing: 2px;
+                Text {
+                    text: Strings.app_name;
+                    color: Theme.text_primary;
+                    font-size: 20px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: Strings.app_tagline;
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_sm;
+                    overflow: elide;
+                }
+            }
+
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: Strings.nav_collection;
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_xs;
+                    font-weight: 600;
+                }
+                RailItem { label: Strings.nav_home; active: root.active_route == 0; clicked => { root.navigate(0); } }
+                RailItem { label: Strings.nav_library; active: root.active_route == 1 || root.active_route == 6; clicked => { root.navigate(1); } }
+                RailItem { label: Strings.nav_authors; active: root.active_route == 2; clicked => { root.navigate(2); } }
+                RailItem { label: Strings.nav_series; active: root.active_route == 3; clicked => { root.navigate(3); } }
+                RailItem { label: Strings.nav_favorites; active: root.active_route == 4; clicked => { root.navigate(4); } }
+            }
+        }
+
+        VerticalLayout {
+            spacing: 8px;
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+            RailItem { label: Strings.nav_settings; active: root.active_route == 5; clicked => { root.navigate(5); } }
+            if root.has_works : Text {
+                text: "\{root.work_count} \{Strings.works_indexed_suffix}";
+                color: Theme.text_secondary;
+                font-size: Theme.text_xs;
+                horizontal-alignment: left;
+                overflow: elide;
+            }
+        }
+    }
+}
+
+export component MobileTopBar inherits Rectangle {
+    in property <string> page_title: Strings.app_name;
+    in property <int> active_route: 0;
+    callback navigate(int);
+
+    height: 52px;
+    background: Theme.surface;
+
+    Rectangle {
+        y: parent.height - 1px;
+        width: parent.width;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 8px;
+        alignment: space-between;
+
+        Text {
+            text: root.page_title;
+            color: Theme.text_primary;
+            font-size: 18px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+
+        Rectangle {
+            min-width: 44px;
+            height: 44px;
+            y: (parent.height - self.height) / 2;
+            border-radius: Theme.radius_md;
+            background: root.active_route == 4 ? Theme.accent_subtle : (fav_touch.has-hover ? Theme.surface_hover : transparent);
+
+            Text {
+                text: Strings.nav_fav_short;
+                color: root.active_route == 4 ? Theme.accent : Theme.text_secondary;
+                font-size: 12px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            fav_touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.navigate(4); }
+            }
+        }
+    }
+}
+
+component BottomNavItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 56px;
+    background: touch.has-hover ? Theme.surface_hover : transparent;
+
+    accessible-role: button;
+    accessible-label: root.label;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+
+        Rectangle {
+            width: 24px;
+            height: 3px;
+            x: (parent.width - self.width) / 2;
+            border-radius: 2px;
+            background: root.active ? Theme.accent : transparent;
+        }
+
+        Text {
+            text: root.label;
+            color: active ? Theme.accent : Theme.text_secondary;
+            font-size: 11px;
+            font-weight: active ? 700 : 500;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component MobileBottomNav inherits Rectangle {
+    in property <int> active_route: 0;
+    callback navigate(int);
+
+    height: 56px;
+    background: Theme.surface;
+
+    Rectangle {
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: Theme.border;
+    }
+
+    HorizontalLayout {
+        width: parent.width;
+        height: parent.height;
+        spacing: 0px;
+        BottomNavItem { width: parent.width / 5; label: Strings.nav_home; active: root.active_route == 0; clicked => { root.navigate(0); } }
+        BottomNavItem { width: parent.width / 5; label: Strings.nav_library; active: root.active_route == 1 || root.active_route == 6; clicked => { root.navigate(1); } }
+        BottomNavItem { width: parent.width / 5; label: Strings.nav_authors; active: root.active_route == 2; clicked => { root.navigate(2); } }
+        BottomNavItem { width: parent.width / 5; label: Strings.nav_series; active: root.active_route == 3; clicked => { root.navigate(3); } }
+        BottomNavItem { width: parent.width / 5; label: Strings.nav_settings; active: root.active_route == 5; clicked => { root.navigate(5); } }
+    }
+}

@@ -1,0 +1,258 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiWorkItem } from "../types.slint";
+import { AudioniaButton, EmptyState, FilterChip, LoadingState, SearchField } from "../components/common.slint";
+import { BookCard, BookListRow } from "../components/book_card.slint";
+
+export component LibraryView inherits Flickable {
+    content-width: root.width;
+    content-height: lib-body.preferred-height;
+    private property <int> grid_cols: root.width < 560px ? 2 : (root.width < 820px ? 3 : (root.width < 1080px ? 4 : 5));
+    private property <bool> compact_toolbar: root.width < 880px;
+    in property <[UiWorkItem]> works;
+    in-out property <string> search_query;
+    // 0 = All, 1 = Ebooks, 2 = Audiobooks, 3 = Synced
+    in-out property <int> format_filter: 0;
+    // 0 = Title, 1 = Author, 2 = Recent
+    in-out property <int> sort_mode: 0;
+    in-out property <bool> list_view: false;
+    in property <bool> is_loading: false;
+    in property <bool> is_mobile: false;
+    in property <string> error_message: "";
+
+    callback search_changed(string);
+    callback format_filter_changed(int);
+    callback sort_mode_changed(int);
+    callback open_work(string);
+    callback open_settings_folders();
+
+    lib-body := VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 20px;
+        alignment: start;
+
+        // Header + View Toggle
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 2px;
+                Text {
+                    text: Strings.nav_library;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_xl;
+                    font-weight: 700;
+                }
+                Text {
+                    text: root.works.length == 1 ? Strings.library_book_singular : "\{root.works.length} \{Strings.library_books_suffix}";
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_sm;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 6px;
+                FilterChip {
+                    label: Strings.library_grid;
+                    active: !root.list_view;
+                    clicked => { root.list_view = false; }
+                }
+                FilterChip {
+                    label: Strings.library_list;
+                    active: root.list_view;
+                    clicked => { root.list_view = true; }
+                }
+            }
+        }
+
+        // Search + Filters
+        VerticalLayout {
+            spacing: 12px;
+
+            SearchField {
+                text <=> root.search_query;
+                placeholder: Strings.search_by_title_author;
+                edited(q) => { root.search_changed(q); }
+                accepted(q) => { root.search_changed(q); }
+            }
+
+            if !root.compact_toolbar : HorizontalLayout {
+                spacing: 12px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    FilterChip {
+                        label: Strings.library_filter_all;
+                        active: root.format_filter == 0;
+                        clicked => { root.format_filter = 0; root.format_filter_changed(0); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_ebooks;
+                        active: root.format_filter == 1;
+                        clicked => { root.format_filter = 1; root.format_filter_changed(1); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_audiobooks;
+                        active: root.format_filter == 2;
+                        clicked => { root.format_filter = 2; root.format_filter_changed(2); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_synced;
+                        active: root.format_filter == 3;
+                        clicked => { root.format_filter = 3; root.format_filter_changed(3); }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    Text {
+                        text: Strings.library_sort_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        vertical-alignment: center;
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_title;
+                        active: root.sort_mode == 0;
+                        clicked => { root.sort_mode = 0; root.sort_mode_changed(0); }
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_author;
+                        active: root.sort_mode == 1;
+                        clicked => { root.sort_mode = 1; root.sort_mode_changed(1); }
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_recent;
+                        active: root.sort_mode == 2;
+                        clicked => { root.sort_mode = 2; root.sort_mode_changed(2); }
+                    }
+                }
+            }
+
+            if root.compact_toolbar : VerticalLayout {
+                spacing: 8px;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    FilterChip {
+                        label: Strings.library_filter_all;
+                        active: root.format_filter == 0;
+                        clicked => { root.format_filter = 0; root.format_filter_changed(0); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_ebooks;
+                        active: root.format_filter == 1;
+                        clicked => { root.format_filter = 1; root.format_filter_changed(1); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_audiobooks;
+                        active: root.format_filter == 2;
+                        clicked => { root.format_filter = 2; root.format_filter_changed(2); }
+                    }
+                    FilterChip {
+                        label: Strings.library_filter_synced;
+                        active: root.format_filter == 3;
+                        clicked => { root.format_filter = 3; root.format_filter_changed(3); }
+                    }
+                }
+
+                if !root.is_mobile : HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: Strings.library_sort_label;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        vertical-alignment: center;
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_title;
+                        active: root.sort_mode == 0;
+                        clicked => { root.sort_mode = 0; root.sort_mode_changed(0); }
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_author;
+                        active: root.sort_mode == 1;
+                        clicked => { root.sort_mode = 1; root.sort_mode_changed(1); }
+                    }
+                    FilterChip {
+                        label: Strings.library_sort_recent;
+                        active: root.sort_mode == 2;
+                        clicked => { root.sort_mode = 2; root.sort_mode_changed(2); }
+                    }
+                }
+            }
+        }
+
+        // Error state
+        if root.error_message != "" : Rectangle {
+            background: Theme.danger_subtle;
+            border-radius: Theme.radius_md;
+            border-width: 1px;
+            border-color: Theme.danger;
+
+            HorizontalLayout {
+                padding: 14px;
+                Text {
+                    text: root.error_message;
+                    color: Theme.danger;
+                    font-size: Theme.text_sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Loading state
+        if root.is_loading : LoadingState {
+            message: Strings.loading_catalog;
+        }
+
+        // Empty state
+        if !root.is_loading && root.works.length == 0 : EmptyState {
+            title: root.search_query != "" || root.format_filter != 0
+                ? Strings.library_no_match_title
+                : Strings.library_empty_title;
+            message: root.search_query != "" || root.format_filter != 0
+                ? Strings.library_no_match_message
+                : Strings.library_empty_message;
+            action_label: root.search_query != "" || root.format_filter != 0
+                ? Strings.library_reset_filters
+                : Strings.open_library_folders;
+            action_clicked => {
+                if (root.search_query != "" || root.format_filter != 0) {
+                    root.search_query = "";
+                    root.format_filter = 0;
+                    root.search_changed("");
+                    root.format_filter_changed(0);
+                } else {
+                    root.open_settings_folders();
+                }
+            }
+        }
+
+        // List view
+        if !root.is_loading && root.works.length > 0 && root.list_view : VerticalLayout {
+            spacing: 8px;
+            for item in root.works : BookListRow {
+                item: item;
+                clicked(id) => { root.open_work(id); }
+            }
+        }
+
+        // Grid view (responsive adaptive columns)
+        if !root.is_loading && root.works.length > 0 && !root.list_view : VerticalLayout {
+            spacing: 12px;
+            GridLayout {
+                spacing: 14px;
+                for item[idx] in root.works : BookCard {
+                    row: Math.floor(idx / root.grid_cols);
+                    col: Math.mod(idx, root.grid_cols);
+                    item: item;
+                    clicked(id) => { root.open_work(id); }
+                }
+            }
+        }
+    }
+}

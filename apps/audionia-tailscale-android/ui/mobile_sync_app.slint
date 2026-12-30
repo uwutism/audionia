@@ -1,0 +1,1524 @@
+export struct SyncWorkEntry {
+    title: string,
+    author: string,
+    format-label: string,
+    progress-percent: int,
+    has-audio: bool,
+    has-ebook: bool,
+    has-cover: bool,
+    cover-image: image,
+    cover-initials: string,
+}
+
+export struct SyncTrackEntry {
+    title: string,
+    format-label: string,
+    duration-label: string,
+}
+
+export struct SyncTextBlock {
+    kind: string,
+    text: string,
+}
+
+global SyncIcons {
+    out property <string> library: "M4 5H9V19H4Z M10 5H15V19H10Z M16 6L20 5V19L16 19Z";
+    out property <string> headphones: "M4 15V12C4 7.6 7.6 4 12 4C16.4 4 20 7.6 20 12V15 M4 14H7V20H4Z M17 14H20V20H17Z";
+    out property <string> reader: "M2 6C4.5 5 8 5 12 7C16 5 19.5 5 22 6V19C19.5 18 16 18 12 20C8 18 4.5 18 2 19Z M12 7V20";
+    out property <string> tailscale: "M10 13C10.8 13.9 12 14.3 13.1 14C13.6 13.9 14.1 13.6 14.5 13.2L17.5 10.2C18.9 8.8 18.9 6.5 17.5 5.1C16.1 3.7 13.8 3.7 12.4 5.1L10.9 6.6 M14 11C13.2 10.1 12 9.7 10.9 10C10.4 10.1 9.9 10.4 9.5 10.8L6.5 13.8C5.1 15.2 5.1 17.5 6.5 18.9C7.9 20.3 10.2 20.3 11.6 18.9L13.1 17.4";
+    out property <string> play: "M8 5L19 12L8 19Z";
+    out property <string> pause: "M6 5H10V19H6Z M14 5H18V19H14Z";
+    out property <string> rewind: "M11 6L5 12L11 18 M19 6L13 12L19 18";
+    out property <string> forward: "M5 6L11 12L5 18 M13 6L19 12L13 18";
+    out property <string> refresh: "M21 12C21 17 17 21 12 21C7 21 3 17 3 12C3 7 7 3 12 3C15.3 3 18.2 4.8 19.8 7.5 M21 3V8H16";
+    out property <string> chevron-left: "M15 6L9 12L15 18";
+    out property <string> chevron-right: "M9 6L15 12L9 18";
+    out property <string> sun: "M12 7C9.2 7 7 9.2 7 12C7 14.8 9.2 17 12 17C14.8 17 17 14.8 17 12C17 9.2 14.8 7 12 7Z M12 2V4 M12 20V22 M4.9 4.9L6.3 6.3 M17.7 17.7L19.1 19.1 M2 12H4 M20 12H22 M4.9 19.1L6.3 17.7 M17.7 6.3L19.1 4.9";
+    out property <string> moon: "M20 14.5C18.8 15.1 17.4 15.4 16 15.4C11.4 15.4 7.6 11.6 7.6 7C7.6 5.6 7.9 4.2 8.5 3C5.3 4.3 3 7.5 3 11.2C3 16.1 6.9 20 11.8 20C15.5 20 18.7 17.7 20 14.5Z";
+    out property <string> disconnect: "M6 6L18 18 M18 6L6 18";
+    out property <string> volume: "M5 9H9L14 5V19L9 15H5Z M17.5 8.5C18.8 9.5 18.8 14.5 17.5 15.5";
+}
+
+component SyncIcon inherits Rectangle {
+    in property <string> commands;
+    in property <color> icon-color: #FFFFFF;
+    in property <bool> filled: false;
+    in property <length> icon-size: 20px;
+    in property <length> stroke-w: 1.9px;
+
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: root.commands;
+        stroke: root.filled ? transparent : root.icon-color;
+        stroke-width: root.filled ? 0px : root.stroke-w;
+        fill: root.filled ? root.icon-color : transparent;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
+}
+
+component SyncIconBtn inherits Rectangle {
+    in property <string> commands;
+    in property <bool> filled: false;
+    in property <color> bg-color: transparent;
+    in property <color> fg-color: #FFFFFF;
+    in property <color> border-col: transparent;
+    in property <length> btn-width: 42px;
+    in property <length> btn-height: 42px;
+    in property <length> icon-size: 20px;
+    in property <length> radius: 10px;
+    in property <string> badge-text: "";
+    in property <string> label: "";
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
+    width: root.btn-width;
+    height: root.btn-height;
+    border-radius: root.radius;
+    background: root.bg-color;
+    border-width: root.border-col == transparent ? 0px : 1px;
+    border-color: root.border-col;
+
+    // Single icon: mathematically dead-center
+    if root.badge-text == "" : SyncIcon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        commands: root.commands;
+        filled: root.filled;
+        icon-size: root.icon-size;
+        icon-color: root.fg-color;
+    }
+
+    if root.badge-text != "" : HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 4px;
+
+        Rectangle {
+            width: root.icon-size;
+            height: root.icon-size;
+            y: (parent.height - self.height) / 2;
+
+            SyncIcon {
+                commands: root.commands;
+                filled: root.filled;
+                icon-size: root.icon-size;
+                icon-color: root.fg-color;
+            }
+        }
+
+        Text {
+            text: root.badge-text;
+            color: root.fg-color;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component MobileSyncApp inherits Window {
+    title: "Audionia Sync";
+    background: root.bg-color;
+    preferred-width: 390px;
+    preferred-height: 844px;
+
+    in property <length> top-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    in-out property <bool> is-russian: false;
+    in-out property <bool> dark-mode: true;
+    in-out property <bool> reduced-motion: false;
+    in-out property <int> active-tab: 0; // 0: Library, 1: Listen, 2: Read, 3: Tailscale
+
+    // Adaptive breakpoints
+    property <bool> is-landscape: root.width > root.height && root.width >= 540px;
+    property <bool> is-tablet: root.width >= 720px;
+    property <length> page-pad: root.is-tablet ? 20px : 14px;
+
+    // Connection / Pairing state
+    in-out property <string> server-url: "100.78.60.25:8095";
+    in-out property <bool> is-connected: false;
+    in-out property <bool> is-pairing: false;
+    in-out property <string> pairing-code: "";
+    in-out property <string> server-name: "";
+    in-out property <string> status-message: "";
+
+    // Library
+    in-out property <[SyncWorkEntry]> works: [];
+    in-out property <bool> is-loading-library: false;
+
+    // Audio player
+    in-out property <bool> is-playing: false;
+    in-out property <string> current-title: "";
+    in-out property <string> current-author: "";
+    in-out property <bool> current-has-cover: false;
+    in-out property <image> current-cover-image;
+    in-out property <string> current-cover-initials: "AU";
+    in-out property <string> position-label: "00:00";
+    in-out property <string> duration-label: "00:00";
+    in-out property <float> playback-speed: 1.0;
+    in-out property <float> progress-ratio: 0.0;
+    in-out property <[SyncTrackEntry]> track-entries: [];
+    in-out property <int> active-track-index: 0;
+
+    // Reader
+    in-out property <string> reader-work-title: "";
+    in-out property <string> reader-chapter-title: "";
+    in-out property <int> reader-chapter-index: 0;
+    in-out property <int> reader-chapter-count: 0;
+    in-out property <int> reader-font-size: 16;
+    in-out property <[SyncTextBlock]> reader-blocks: [];
+
+    // Callbacks
+    callback connect-server(string);
+    callback disconnect-server();
+    callback refresh-library();
+    callback open-work-audio(int);
+    callback open-work-ebook(int);
+    callback select-track(int);
+    callback toggle-playback();
+    callback seek-relative(int);
+    callback cycle-speed();
+    callback reader-prev-chapter();
+    callback reader-next-chapter();
+    callback reader-font-smaller();
+    callback reader-font-larger();
+    callback toggle-theme();
+    callback toggle-language();
+
+    // Warm-bronze adaptive palette
+    property <color> bg-color: root.dark-mode ? #141210 : #F7F3ED;
+    property <color> surface-color: root.dark-mode ? #1E1B18 : #FFFFFF;
+    property <color> surface-elevated: root.dark-mode ? #27231F : #EFE9DF;
+    property <color> border-color: root.dark-mode ? #3A332C : #DDD3C5;
+    property <color> ink-primary: root.dark-mode ? #F2ECE3 : #211C17;
+    property <color> ink-secondary: root.dark-mode ? #ACA296 : #685F55;
+    property <color> accent: root.dark-mode ? #C98B55 : #A06435;
+    property <color> accent-soft: root.dark-mode ? #3A2A1E : #F1E3D4;
+    property <color> accent-ink: #FFFFFF;
+    property <color> ok-color: root.dark-mode ? #66B28F : #2C7A58;
+    property <color> danger-color: root.dark-mode ? #D47A72 : #9E332B;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        spacing: 0px;
+
+        // Status bar safe-area spacer
+        Rectangle {
+            height: root.top-inset;
+            background: root.surface-color;
+        }
+
+        // Top app bar
+        Rectangle {
+            height: root.is-landscape ? 46px : 52px;
+            background: root.surface-color;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 12px;
+                spacing: 8px;
+                alignment: space-between;
+
+                VerticalLayout {
+                    alignment: center;
+                    Text {
+                        text: "Audionia Sync";
+                        color: root.ink-primary;
+                        font-size: root.is-landscape ? 17px : 19px;
+                        font-weight: 700;
+                    }
+                }
+
+                // Connection indicator pill (fixed vertical dot centering)
+                Rectangle {
+                    height: 28px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 14px;
+                    background: root.is-connected ? root.accent-soft : root.surface-elevated;
+                    border-width: 1px;
+                    border-color: root.is-connected ? root.ok-color : root.border-color;
+
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 6px;
+                        alignment: center;
+
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 4px;
+                            background: root.is-connected ? root.ok-color : (root.is-pairing ? root.accent : root.ink-secondary);
+                        }
+
+                        Text {
+                            text: root.is-connected
+                                ? (root.is-russian ? "Онлайн" : "Online")
+                                : (root.is-pairing
+                                    ? (root.is-russian ? "Пара..." : "Pairing")
+                                    : (root.is-russian ? "Офлайн" : "Offline"));
+                            color: root.ink-primary;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    TouchArea {
+                        clicked => { root.active-tab = 3; }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: root.border-color;
+        }
+
+        // Middle area: optional left rail (landscape) + active content
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 0px;
+
+            // Side Icon Rail on landscape / tablet landscape
+            if root.is-landscape : Rectangle {
+                width: 64px;
+                background: root.surface-color;
+
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    height: parent.height;
+                    background: root.border-color;
+                }
+
+                VerticalLayout {
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 8px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        alignment: center;
+                        SyncIconBtn {
+                            commands: SyncIcons.library;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 0 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Библиотека" : "Library";
+                            clicked => { root.active-tab = 0; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        SyncIconBtn {
+                            commands: SyncIcons.headphones;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 1 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Слушать" : "Listen";
+                            clicked => { root.active-tab = 1; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        SyncIconBtn {
+                            commands: SyncIcons.reader;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 2 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Читать" : "Read";
+                            clicked => { root.active-tab = 2; }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        SyncIconBtn {
+                            commands: SyncIcons.tailscale;
+                            btn-width: 48px;
+                            btn-height: 44px;
+                            bg-color: root.active-tab == 3 ? root.accent-soft : transparent;
+                            fg-color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            label: root.is-russian ? "Связь" : "Tailscale";
+                            clicked => { root.active-tab = 3; }
+                        }
+                    }
+                }
+            }
+
+            // Main content area
+            Rectangle {
+                horizontal-stretch: 1;
+                background: root.bg-color;
+                clip: true;
+
+                // Tab 0: Library
+                if root.active-tab == 0 : VerticalLayout {
+                    padding: root.page-pad;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        spacing: 8px;
+
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: root.is-russian ? "Библиотека ПК" : "PC Library";
+                                color: root.ink-primary;
+                                font-size: 18px;
+                                font-weight: 700;
+                            }
+                            if root.server-name != "" : Text {
+                                text: root.server-name;
+                                color: root.ink-secondary;
+                                font-size: 12px;
+                                overflow: elide;
+                            }
+                        }
+
+                        SyncIconBtn {
+                            commands: SyncIcons.refresh;
+                            btn-width: 42px;
+                            btn-height: 40px;
+                            bg-color: root.is-connected ? root.accent : root.surface-elevated;
+                            fg-color: root.is-connected ? root.accent-ink : root.ink-secondary;
+                            border-col: root.is-connected ? transparent : root.border-color;
+                            label: root.is-russian ? "Обновить" : "Refresh";
+                            clicked => {
+                                if (root.is-connected) {
+                                    root.refresh-library();
+                                } else {
+                                    root.active-tab = 3;
+                                }
+                            }
+                        }
+                    }
+
+                    if root.works.length == 0 : Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 14px;
+                        background: root.surface-color;
+                        border-width: 1px;
+                        border-color: root.border-color;
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 12px;
+                            padding: 24px;
+
+                            Text {
+                                text: root.is-connected
+                                    ? (root.is-russian ? "На ПК пока нет книг" : "No books on PC yet")
+                                    : (root.is-russian ? "Подключитесь к ПК по Tailscale" : "Connect to your PC over Tailscale");
+                                color: root.ink-primary;
+                                font-size: 16px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+
+                            Text {
+                                text: root.is-connected
+                                    ? (root.is-russian ? "Добавьте аудиокниги или книги в Audionia на ПК и нажмите кнопку обновления." : "Add audiobooks or ebooks in Audionia on your PC and tap refresh.")
+                                    : (root.is-russian ? "Откройте вкладку Связь и введите адрес ПК (например, 100.78.60.25:8095)." : "Open the Tailscale tab and enter your PC address (for example 100.78.60.25:8095).");
+                                color: root.ink-secondary;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+
+                            if !root.is-connected : HorizontalLayout {
+                                alignment: center;
+                                SyncIconBtn {
+                                    commands: SyncIcons.tailscale;
+                                    btn-width: 56px;
+                                    btn-height: 44px;
+                                    radius: 12px;
+                                    bg-color: root.accent;
+                                    fg-color: root.accent-ink;
+                                    label: root.is-russian ? "Открыть Tailscale" : "Open Tailscale";
+                                    clicked => { root.active-tab = 3; }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.works.length > 0 : Flickable {
+                        vertical-stretch: 1;
+                        content-width: self.width;
+                        content-height: works-col.preferred-height;
+
+                        works-col := VerticalLayout {
+                            spacing: 10px;
+                            padding-bottom: 12px;
+
+                            for work[idx] in root.works : Rectangle {
+                                border-radius: 12px;
+                                background: root.surface-color;
+                                border-width: 1px;
+                                border-color: root.border-color;
+
+                                HorizontalLayout {
+                                    padding: 10px;
+                                    spacing: 12px;
+
+                                    // Real Cover Art thumbnail (with initials fallback)
+                                    Rectangle {
+                                        width: 56px;
+                                        height: 80px;
+                                        y: (parent.height - self.height) / 2;
+                                        border-radius: 8px;
+                                        background: root.accent-soft;
+                                        border-width: 1px;
+                                        border-color: root.border-color;
+                                        clip: true;
+
+                                        if work.has-cover : Image {
+                                            source: work.cover-image;
+                                            width: parent.width;
+                                            height: parent.height;
+                                            image-fit: cover;
+                                        }
+
+                                        if !work.has-cover : Text {
+                                            text: work.cover-initials != "" ? work.cover-initials : "AU";
+                                            color: root.accent;
+                                            font-size: 16px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    // Metadata & progress
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 4px;
+
+                                        Text {
+                                            text: work.title;
+                                            color: root.ink-primary;
+                                            font-size: 15px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                        }
+
+                                        if work.author != "" : Text {
+                                            text: work.author;
+                                            color: root.ink-secondary;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            alignment: start;
+
+                                            Rectangle {
+                                                height: 20px;
+                                                border-radius: 5px;
+                                                background: root.accent-soft;
+                                                min-width: 46px;
+
+                                                Text {
+                                                    text: work.format-label;
+                                                    color: root.accent;
+                                                    font-size: 10px;
+                                                    font-weight: 700;
+                                                    horizontal-alignment: center;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+
+                                            Text {
+                                                text: work.progress-percent + "%";
+                                                color: root.ink-secondary;
+                                                font-size: 11px;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+
+                                        // Thin progress bar
+                                        if work.progress-percent > 0 : Rectangle {
+                                            height: 3px;
+                                            border-radius: 2px;
+                                            background: root.surface-elevated;
+
+                                            Rectangle {
+                                                x: 0px;
+                                                height: 3px;
+                                                border-radius: 2px;
+                                                background: root.accent;
+                                                width: parent.width * max(0.0, min(1.0, work.progress-percent / 100.0));
+                                            }
+                                        }
+                                    }
+
+                                    // Compact Icon Action Buttons
+                                    VerticalLayout {
+                                        alignment: center;
+                                        spacing: 6px;
+
+                                        if work.has-audio : SyncIconBtn {
+                                            commands: SyncIcons.headphones;
+                                            btn-width: 38px;
+                                            btn-height: 36px;
+                                            icon-size: 18px;
+                                            radius: 9px;
+                                            bg-color: root.accent;
+                                            fg-color: root.accent-ink;
+                                            label: root.is-russian ? "Слушать" : "Listen";
+                                            clicked => { root.open-work-audio(idx); }
+                                        }
+
+                                        if work.has-ebook : SyncIconBtn {
+                                            commands: SyncIcons.reader;
+                                            btn-width: 38px;
+                                            btn-height: 36px;
+                                            icon-size: 18px;
+                                            radius: 9px;
+                                            bg-color: root.surface-elevated;
+                                            fg-color: root.ink-primary;
+                                            border-col: root.border-color;
+                                            label: root.is-russian ? "Читать" : "Read";
+                                            clicked => { root.open-work-ebook(idx); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 1: Listen (adaptive portrait / landscape)
+                if root.active-tab == 1 : Rectangle {
+                    // Portrait Listen layout (scrollable so compact phones never clip tracks)
+                    if !root.is-landscape : Flickable {
+                        width: parent.width;
+                        height: parent.height;
+                        content-width: self.width;
+                        content-height: listen-port-col.preferred-height;
+
+                        listen-port-col := VerticalLayout {
+                            width: parent.width;
+                            padding: root.page-pad;
+                            spacing: 12px;
+
+                        Rectangle {
+                            border-radius: 14px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+
+                                // Large centered adaptive cover art
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: min(170px, max(100px, root.height - 460px));
+                                        height: min(190px, max(112px, root.height - 440px));
+                                        border-radius: 12px;
+                                        background: root.accent-soft;
+                                        border-width: 1px;
+                                        border-color: root.border-color;
+                                        clip: true;
+
+                                        if root.current-has-cover : Image {
+                                            source: root.current-cover-image;
+                                            width: parent.width;
+                                            height: parent.height;
+                                            image-fit: cover;
+                                        }
+
+                                        if !root.current-has-cover : Text {
+                                            text: root.current-cover-initials != "" ? root.current-cover-initials : "AU";
+                                            color: root.accent;
+                                            font-size: 38px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: root.current-title != ""
+                                        ? root.current-title
+                                        : (root.is-russian ? "Ничего не выбрано" : "Nothing selected");
+                                    color: root.ink-primary;
+                                    font-size: 17px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                    horizontal-alignment: center;
+                                }
+
+                                if root.current-author != "" : Text {
+                                    text: root.current-author;
+                                    color: root.ink-secondary;
+                                    font-size: 13px;
+                                    horizontal-alignment: center;
+                                }
+
+                                // Progress bar
+                                Rectangle {
+                                    height: 8px;
+                                    border-radius: 4px;
+                                    background: root.surface-elevated;
+
+                                    Rectangle {
+                                        x: 0px;
+                                        y: 0px;
+                                        height: 8px;
+                                        border-radius: 4px;
+                                        background: root.accent;
+                                        width: parent.width * max(0.0, min(1.0, root.progress-ratio));
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    alignment: space-between;
+                                    Text {
+                                        text: root.position-label;
+                                        color: root.ink-secondary;
+                                        font-size: 12px;
+                                    }
+                                    Text {
+                                        text: root.duration-label;
+                                        color: root.ink-secondary;
+                                        font-size: 12px;
+                                    }
+                                }
+
+                                // Icon transport controls (strictly aligned on horizontal midline)
+                                HorizontalLayout {
+                                    height: 60px;
+                                    spacing: 12px;
+                                    alignment: center;
+
+                                    SyncIconBtn {
+                                        commands: SyncIcons.rewind;
+                                        btn-width: 68px;
+                                        btn-height: 46px;
+                                        icon-size: 18px;
+                                        radius: 12px;
+                                        y: (parent.height - self.height) / 2;
+                                        badge-text: "15";
+                                        bg-color: root.surface-elevated;
+                                        fg-color: root.ink-primary;
+                                        border-col: root.border-color;
+                                        label: "-15s";
+                                        clicked => { root.seek-relative(-15); }
+                                    }
+
+                                    SyncIconBtn {
+                                        commands: root.is-playing ? SyncIcons.pause : SyncIcons.play;
+                                        filled: true;
+                                        btn-width: 60px;
+                                        btn-height: 60px;
+                                        icon-size: 26px;
+                                        radius: 30px;
+                                        y: (parent.height - self.height) / 2;
+                                        bg-color: root.accent;
+                                        fg-color: root.accent-ink;
+                                        label: root.is-playing ? (root.is-russian ? "Пауза" : "Pause") : (root.is-russian ? "Играть" : "Play");
+                                        clicked => { root.toggle-playback(); }
+                                    }
+
+                                    SyncIconBtn {
+                                        commands: SyncIcons.forward;
+                                        btn-width: 68px;
+                                        btn-height: 46px;
+                                        icon-size: 18px;
+                                        radius: 12px;
+                                        y: (parent.height - self.height) / 2;
+                                        badge-text: "30";
+                                        bg-color: root.surface-elevated;
+                                        fg-color: root.ink-primary;
+                                        border-col: root.border-color;
+                                        label: "+30s";
+                                        clicked => { root.seek-relative(30); }
+                                    }
+                                }
+
+                                // Compact speed pill
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 72px;
+                                        height: 32px;
+                                        border-radius: 10px;
+                                        background: root.surface-elevated;
+                                        border-width: 1px;
+                                        border-color: root.border-color;
+
+                                        Text {
+                                            text: root.playback-speed + "x";
+                                            color: root.ink-primary;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+
+                                        TouchArea {
+                                            clicked => { root.cycle-speed(); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Multi-file track switcher
+                        if root.track-entries.length > 1 : VerticalLayout {
+                            spacing: 6px;
+
+                            Text {
+                                text: root.is-russian ? "Файлы аудиокниги" : "Tracks";
+                                color: root.ink-secondary;
+                                font-size: 12px;
+                                font-weight: 600;
+                            }
+
+                            for track[idx] in root.track-entries : Rectangle {
+                                height: 46px;
+                                border-radius: 10px;
+                                background: idx == root.active-track-index ? root.accent-soft : root.surface-color;
+                                border-width: 1px;
+                                border-color: idx == root.active-track-index ? root.accent : root.border-color;
+
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 12px;
+                                    spacing: 8px;
+
+                                    if idx == root.active-track-index : Rectangle {
+                                        width: 16px;
+                                        height: 16px;
+                                        y: (parent.height - self.height) / 2;
+                                        SyncIcon {
+                                            commands: SyncIcons.volume;
+                                            icon-size: 16px;
+                                            icon-color: root.accent;
+                                        }
+                                    }
+
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: track.title;
+                                        color: root.ink-primary;
+                                        font-size: 13px;
+                                        overflow: elide;
+                                        vertical-alignment: center;
+                                    }
+
+                                    Text {
+                                        text: track.duration-label;
+                                        color: root.ink-secondary;
+                                        font-size: 11px;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                TouchArea {
+                                    clicked => { root.select-track(idx); }
+                                }
+                            }
+                        }
+                    }
+                    }
+
+                    // Landscape side-by-side Listen layout
+                    if root.is-landscape : HorizontalLayout {
+                        padding: root.page-pad;
+                        spacing: 14px;
+
+                        // Left pane: Cover & metadata
+                        Rectangle {
+                            width: 210px;
+                            border-radius: 14px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+                                alignment: center;
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 148px;
+                                        height: 180px;
+                                        border-radius: 10px;
+                                        background: root.accent-soft;
+                                        border-width: 1px;
+                                        border-color: root.border-color;
+                                        clip: true;
+
+                                        if root.current-has-cover : Image {
+                                            source: root.current-cover-image;
+                                            width: parent.width;
+                                            height: parent.height;
+                                            image-fit: cover;
+                                        }
+
+                                        if !root.current-has-cover : Text {
+                                            text: root.current-cover-initials != "" ? root.current-cover-initials : "AU";
+                                            color: root.accent;
+                                            font-size: 32px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: root.current-title != "" ? root.current-title : (root.is-russian ? "Не выбрано" : "Nothing selected");
+                                    color: root.ink-primary;
+                                    font-size: 15px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                    horizontal-alignment: center;
+                                }
+
+                                if root.current-author != "" : Text {
+                                    text: root.current-author;
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+
+                        // Right pane: Controls + track list
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 10px;
+
+                            Rectangle {
+                                border-radius: 14px;
+                                background: root.surface-color;
+                                border-width: 1px;
+                                border-color: root.border-color;
+
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 10px;
+
+                                    Rectangle {
+                                        height: 8px;
+                                        border-radius: 4px;
+                                        background: root.surface-elevated;
+
+                                        Rectangle {
+                                            x: 0px;
+                                            y: 0px;
+                                            height: 8px;
+                                            border-radius: 4px;
+                                            background: root.accent;
+                                            width: parent.width * max(0.0, min(1.0, root.progress-ratio));
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: root.position-label;
+                                            color: root.ink-secondary;
+                                            font-size: 12px;
+                                        }
+                                        Text {
+                                            text: root.duration-label;
+                                            color: root.ink-secondary;
+                                            font-size: 12px;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        height: 54px;
+                                        alignment: center;
+                                        spacing: 10px;
+
+                                        SyncIconBtn {
+                                            commands: SyncIcons.rewind;
+                                            btn-width: 64px;
+                                            btn-height: 44px;
+                                            icon-size: 17px;
+                                            y: (parent.height - self.height) / 2;
+                                            badge-text: "15";
+                                            bg-color: root.surface-elevated;
+                                            fg-color: root.ink-primary;
+                                            border-col: root.border-color;
+                                            label: "-15s";
+                                            clicked => { root.seek-relative(-15); }
+                                        }
+
+                                        SyncIconBtn {
+                                            commands: root.is-playing ? SyncIcons.pause : SyncIcons.play;
+                                            filled: true;
+                                            btn-width: 54px;
+                                            btn-height: 54px;
+                                            icon-size: 24px;
+                                            radius: 27px;
+                                            y: (parent.height - self.height) / 2;
+                                            bg-color: root.accent;
+                                            fg-color: root.accent-ink;
+                                            label: root.is-playing ? (root.is-russian ? "Пауза" : "Pause") : (root.is-russian ? "Играть" : "Play");
+                                            clicked => { root.toggle-playback(); }
+                                        }
+
+                                        SyncIconBtn {
+                                            commands: SyncIcons.forward;
+                                            btn-width: 64px;
+                                            btn-height: 44px;
+                                            icon-size: 17px;
+                                            y: (parent.height - self.height) / 2;
+                                            badge-text: "30";
+                                            bg-color: root.surface-elevated;
+                                            fg-color: root.ink-primary;
+                                            border-col: root.border-color;
+                                            label: "+30s";
+                                            clicked => { root.seek-relative(30); }
+                                        }
+
+                                        Rectangle {
+                                            width: 58px;
+                                            height: 36px;
+                                            y: (parent.height - self.height) / 2;
+                                            border-radius: 9px;
+                                            background: root.surface-elevated;
+                                            border-width: 1px;
+                                            border-color: root.border-color;
+
+                                            Text {
+                                                text: root.playback-speed + "x";
+                                                color: root.ink-primary;
+                                                font-size: 12px;
+                                                font-weight: 700;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+
+                                            TouchArea {
+                                                clicked => { root.cycle-speed(); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if root.track-entries.length > 1 : Flickable {
+                                vertical-stretch: 1;
+                                content-width: self.width;
+                                content-height: tracks-col-land.preferred-height;
+
+                                tracks-col-land := VerticalLayout {
+                                    spacing: 6px;
+                                    for track[idx] in root.track-entries : Rectangle {
+                                        height: 42px;
+                                        border-radius: 9px;
+                                        background: idx == root.active-track-index ? root.accent-soft : root.surface-color;
+                                        border-width: 1px;
+                                        border-color: idx == root.active-track-index ? root.accent : root.border-color;
+
+                                        HorizontalLayout {
+                                            padding-left: 10px;
+                                            padding-right: 10px;
+                                            spacing: 8px;
+                                            Text {
+                                                horizontal-stretch: 1;
+                                                text: track.title;
+                                                color: root.ink-primary;
+                                                font-size: 12px;
+                                                overflow: elide;
+                                                vertical-alignment: center;
+                                            }
+                                            Text {
+                                                text: track.duration-label;
+                                                color: root.ink-secondary;
+                                                font-size: 11px;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+
+                                        TouchArea {
+                                            clicked => { root.select-track(idx); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tab 2: Read
+                if root.active-tab == 2 : VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    Rectangle {
+                        border-radius: 12px;
+                        background: root.surface-color;
+                        border-width: 1px;
+                        border-color: root.border-color;
+
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 8px;
+
+                            Text {
+                                text: root.reader-chapter-title != ""
+                                    ? root.reader-chapter-title
+                                    : (root.reader-work-title != ""
+                                        ? root.reader-work-title
+                                        : (root.is-russian ? "Выберите книгу в Библиотеке" : "Select an ebook from Library"));
+                                color: root.ink-primary;
+                                font-size: 14px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: center;
+
+                                SyncIconBtn {
+                                    commands: SyncIcons.chevron-left;
+                                    btn-width: 44px;
+                                    btn-height: 36px;
+                                    icon-size: 18px;
+                                    radius: 8px;
+                                    bg-color: root.surface-elevated;
+                                    fg-color: root.ink-primary;
+                                    border-col: root.border-color;
+                                    label: root.is-russian ? "Пред. глава" : "Prev chapter";
+                                    clicked => { root.reader-prev-chapter(); }
+                                }
+
+                                Rectangle {
+                                    width: 48px;
+                                    height: 36px;
+                                    border-radius: 8px;
+                                    background: root.surface-elevated;
+                                    border-width: 1px;
+                                    border-color: root.border-color;
+
+                                    Text {
+                                        text: "A-";
+                                        color: root.ink-primary;
+                                        font-size: 12px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.reader-font-smaller(); }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 48px;
+                                    height: 36px;
+                                    border-radius: 8px;
+                                    background: root.surface-elevated;
+                                    border-width: 1px;
+                                    border-color: root.border-color;
+
+                                    Text {
+                                        text: "A+";
+                                        color: root.ink-primary;
+                                        font-size: 12px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.reader-font-larger(); }
+                                    }
+                                }
+
+                                SyncIconBtn {
+                                    commands: SyncIcons.chevron-right;
+                                    btn-width: 44px;
+                                    btn-height: 36px;
+                                    icon-size: 18px;
+                                    radius: 8px;
+                                    bg-color: root.surface-elevated;
+                                    fg-color: root.ink-primary;
+                                    border-col: root.border-color;
+                                    label: root.is-russian ? "След. глава" : "Next chapter";
+                                    clicked => { root.reader-next-chapter(); }
+                                }
+                            }
+                        }
+                    }
+
+                    Flickable {
+                        vertical-stretch: 1;
+                        content-width: self.width;
+                        content-height: reader-col.preferred-height;
+
+                        reader-col := VerticalLayout {
+                            padding: 8px;
+                            spacing: 10px;
+
+                            for block in root.reader-blocks : Text {
+                                text: block.text;
+                                color: root.ink-primary;
+                                font-size: (block.kind == "heading" ? root.reader-font-size + 3 : root.reader-font-size) * 1px;
+                                font-weight: block.kind == "heading" ? 700 : 400;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+
+                // Tab 3: Tailscale / Sync settings
+                if root.active-tab == 3 : Flickable {
+                    content-width: self.width;
+                    content-height: settings-col.preferred-height;
+
+                    settings-col := VerticalLayout {
+                        padding: root.page-pad;
+                        spacing: 12px;
+
+                        Rectangle {
+                            border-radius: 14px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+
+                                Text {
+                                    text: root.is-russian ? "Подключение Tailscale" : "Tailscale Connection";
+                                    color: root.ink-primary;
+                                    font-size: 16px;
+                                    font-weight: 700;
+                                }
+
+                                Text {
+                                    text: root.is-russian ? "Адрес ПК (IP:порт)" : "PC Address (IP:port)";
+                                    color: root.ink-secondary;
+                                    font-size: 12px;
+                                }
+
+                                Rectangle {
+                                    height: 44px;
+                                    border-radius: 10px;
+                                    background: root.surface-elevated;
+                                    border-width: 1px;
+                                    border-color: root.border-color;
+
+                                    addr-input := TextInput {
+                                        x: 12px;
+                                        y: 0px;
+                                        width: parent.width - 24px;
+                                        height: parent.height;
+                                        text <=> root.server-url;
+                                        color: root.ink-primary;
+                                        font-size: 14px;
+                                        vertical-alignment: center;
+                                        single-line: true;
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+
+                                    SyncIconBtn {
+                                        commands: SyncIcons.tailscale;
+                                        btn-width: 56px;
+                                        btn-height: 44px;
+                                        icon-size: 20px;
+                                        radius: 10px;
+                                        bg-color: root.accent;
+                                        fg-color: root.accent-ink;
+                                        label: root.is-russian ? "Подключиться" : "Connect";
+                                        clicked => { root.connect-server(root.server-url); }
+                                    }
+
+                                    if root.is-connected || root.is-pairing : SyncIconBtn {
+                                        commands: SyncIcons.disconnect;
+                                        btn-width: 48px;
+                                        btn-height: 44px;
+                                        icon-size: 19px;
+                                        radius: 10px;
+                                        bg-color: root.surface-elevated;
+                                        fg-color: root.danger-color;
+                                        border-col: root.danger-color;
+                                        label: root.is-russian ? "Отключить" : "Disconnect";
+                                        clicked => { root.disconnect-server(); }
+                                    }
+
+                                    if root.status-message != "" : Text {
+                                        horizontal-stretch: 1;
+                                        text: root.status-message;
+                                        color: root.ink-secondary;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        // 6-digit pairing verification code card
+                        if root.pairing-code != "" : Rectangle {
+                            border-radius: 14px;
+                            background: root.accent-soft;
+                            border-width: 1px;
+                            border-color: root.accent;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 6px;
+
+                                Text {
+                                    text: root.is-russian ? "Код подтверждения на ПК" : "Confirm this code on PC";
+                                    color: root.ink-primary;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                }
+
+                                Text {
+                                    text: root.pairing-code;
+                                    color: root.accent;
+                                    font-size: 32px;
+                                    font-weight: 700;
+                                    letter-spacing: 4px;
+                                    horizontal-alignment: center;
+                                }
+                            }
+                        }
+
+                        // Appearance & Language
+                        Rectangle {
+                            border-radius: 14px;
+                            background: root.surface-color;
+                            border-width: 1px;
+                            border-color: root.border-color;
+
+                            HorizontalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+
+                                Text {
+                                    text: root.is-russian ? "Тема и язык" : "Theme & Language";
+                                    color: root.ink-primary;
+                                    font-size: 15px;
+                                    font-weight: 700;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                }
+
+                                SyncIconBtn {
+                                    commands: root.dark-mode ? SyncIcons.sun : SyncIcons.moon;
+                                    btn-width: 44px;
+                                    btn-height: 40px;
+                                    icon-size: 19px;
+                                    radius: 10px;
+                                    bg-color: root.surface-elevated;
+                                    fg-color: root.ink-primary;
+                                    border-col: root.border-color;
+                                    label: root.dark-mode ? (root.is-russian ? "Светлая тема" : "Light theme") : (root.is-russian ? "Тёмная тема" : "Dark theme");
+                                    clicked => { root.toggle-theme(); }
+                                }
+
+                                Rectangle {
+                                    width: 52px;
+                                    height: 40px;
+                                    border-radius: 10px;
+                                    background: root.surface-elevated;
+                                    border-width: 1px;
+                                    border-color: root.border-color;
+
+                                    Text {
+                                        text: root.is-russian ? "RU" : "EN";
+                                        color: root.ink-primary;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.toggle-language(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom navigation bar (portrait / narrow screens)
+        if !root.is-landscape : Rectangle {
+            height: 1px;
+            background: root.border-color;
+        }
+
+        if !root.is-landscape : Rectangle {
+            height: 58px;
+            background: root.surface-color;
+
+            HorizontalLayout {
+                width: parent.width;
+                height: parent.height;
+                spacing: 0px;
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            SyncIcon {
+                                commands: SyncIcons.library;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Книги" : "Library";
+                            color: root.active-tab == 0 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 0 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 0; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            SyncIcon {
+                                commands: SyncIcons.headphones;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Слушать" : "Listen";
+                            color: root.active-tab == 1 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 1 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 1; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            SyncIcon {
+                                commands: SyncIcons.reader;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Читать" : "Read";
+                            color: root.active-tab == 2 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 2 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 2; } }
+                }
+
+                Rectangle {
+                    width: parent.width / 4;
+                    height: 58px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            x: (parent.width - self.width) / 2;
+                            SyncIcon {
+                                commands: SyncIcons.tailscale;
+                                icon-size: 20px;
+                                icon-color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            }
+                        }
+                        Text {
+                            text: root.is-russian ? "Связь" : "Tailscale";
+                            color: root.active-tab == 3 ? root.accent : root.ink-secondary;
+                            font-size: 10px;
+                            font-weight: root.active-tab == 3 ? 700 : 500;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    TouchArea { clicked => { root.active-tab = 3; } }
+                }
+            }
+        }
+
+        // Navigation bar safe-area spacer
+        Rectangle {
+            height: root.bottom-inset;
+            background: root.surface-color;
+        }
+    }
+}

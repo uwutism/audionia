@@ -1,0 +1,139 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiSeriesItem, UiWorkItem } from "../types.slint";
+import { EmptyState } from "../components/common.slint";
+import { SeriesCard } from "../components/author_series_cards.slint";
+import { BookListRow } from "../components/book_card.slint";
+
+export component SeriesView inherits Flickable {
+    content-width: root.width;
+    in property <[UiSeriesItem]> series_list;
+    in property <string> selected_series_id;
+    in property <string> selected_series_name;
+    in property <string> selected_series_description;
+    in property <[UiWorkItem]> selected_series_works;
+    in property <bool> is_mobile: false;
+
+    callback select_series(string);
+    callback open_work(string);
+    callback open_settings_folders();
+
+    VerticalLayout {
+        width: root.width;
+        padding: root.is_mobile ? 16px : 28px;
+        spacing: 20px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: Strings.nav_series;
+                color: Theme.text_primary;
+                font-size: Theme.text_xl;
+                font-weight: 700;
+            }
+            Text {
+                text: Strings.series_subtitle;
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.series_list.length == 0 : EmptyState {
+            title: Strings.series_empty_title;
+            message: Strings.series_empty_message;
+            action_label: Strings.open_library_folders;
+            action_clicked => { root.open_settings_folders(); }
+        }
+
+        if root.series_list.length > 0 && !root.is_mobile : HorizontalLayout {
+            spacing: 24px;
+            alignment: start;
+
+            VerticalLayout {
+                width: 280px;
+                spacing: 8px;
+                for s in root.series_list : SeriesCard {
+                    item: s;
+                    selected: s.id == root.selected_series_id;
+                    clicked(id) => { root.select_series(id); }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: Theme.surface;
+                border-radius: Theme.radius_lg;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 16px;
+                    alignment: start;
+
+                    Text {
+                        text: root.selected_series_name != "" ? root.selected_series_name : Strings.series_select_prompt;
+                        color: Theme.text_primary;
+                        font-size: Theme.text_lg;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+
+                    if root.selected_series_description != "" : Text {
+                        text: root.selected_series_description;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_base;
+                        wrap: word-wrap;
+                    }
+
+                    Rectangle { height: 1px; background: Theme.border; }
+
+                    Text {
+                        text: Strings.series_reading_order;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        font-weight: 600;
+                    }
+
+                    if root.selected_series_works.length == 0 : Text {
+                        text: Strings.series_no_linked_works;
+                        color: Theme.text_secondary;
+                        font-size: Theme.text_sm;
+                        wrap: word-wrap;
+                    }
+
+                    for work in root.selected_series_works : BookListRow {
+                        item: work;
+                        clicked(id) => { root.open_work(id); }
+                    }
+                }
+            }
+        }
+
+        if root.series_list.length > 0 && root.is_mobile : VerticalLayout {
+            spacing: 10px;
+            for s in root.series_list : SeriesCard {
+                item: s;
+                selected: s.id == root.selected_series_id;
+                clicked(id) => { root.select_series(id); }
+            }
+
+            if root.selected_series_works.length > 0 : VerticalLayout {
+                padding-top: 12px;
+                spacing: 8px;
+                Text {
+                    text: root.selected_series_name;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_lg;
+                    font-weight: 600;
+                }
+                for work in root.selected_series_works : BookListRow {
+                    item: work;
+                    clicked(id) => { root.open_work(id); }
+                }
+            }
+        }
+    }
+}

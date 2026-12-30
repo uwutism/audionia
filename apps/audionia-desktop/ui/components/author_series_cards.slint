@@ -1,0 +1,101 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { UiAuthorItem, UiSeriesItem } from "../types.slint";
+
+export component AuthorCard inherits Rectangle {
+    in property <UiAuthorItem> item;
+    in property <bool> selected: false;
+    callback clicked(string);
+
+    min-height: 68px;
+    border-radius: Theme.radius_md;
+    background: selected ? Theme.accent_subtle : (touch.has-hover ? Theme.surface_hover : Theme.surface);
+    border-width: 1px;
+    border-color: selected ? Theme.accent : Theme.border;
+
+    animate background { duration: Theme.dur_fast; }
+
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: selected ? Theme.accent : Theme.surface_secondary;
+
+            Text {
+                text: root.item.initials;
+                color: selected ? Theme.accent_text : Theme.text_primary;
+                font-size: 13px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            alignment: center;
+            Text {
+                text: root.item.name;
+                color: Theme.text_primary;
+                font-size: Theme.text_base;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: "\{root.item.work_count} \{Strings.author_works_suffix}  |  \{root.item.role_label}";
+                color: Theme.text_secondary;
+                font-size: Theme.text_sm;
+                overflow: elide;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(root.item.id); }
+    }
+}
+
+export component SeriesCard inherits Rectangle {
+    in property <UiSeriesItem> item;
+    in property <bool> selected: false;
+    callback clicked(string);
+
+    min-height: 68px;
+    border-radius: Theme.radius_md;
+    background: selected ? Theme.accent_subtle : (touch.has-hover ? Theme.surface_hover : Theme.surface);
+    border-width: 1px;
+    border-color: selected ? Theme.accent : Theme.border;
+
+    animate background { duration: Theme.dur_fast; }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 4px;
+        alignment: center;
+
+        Text {
+            text: root.item.name;
+            color: Theme.text_primary;
+            font-size: Theme.text_base;
+            font-weight: 600;
+            overflow: elide;
+        }
+        Text {
+            text: "\{root.item.work_count} \{Strings.series_books_suffix}";
+            color: Theme.text_secondary;
+            font-size: Theme.text_sm;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(root.item.id); }
+    }
+}

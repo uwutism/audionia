@@ -1,0 +1,2561 @@
+export struct WorkItem {
+    id: string,
+    title: string,
+    author: string,
+    series_label: string,
+    has_ebook: bool,
+    has_audio: bool,
+    reading_progress: float,
+    listening_progress: float,
+    reading_label: string,
+    listening_label: string,
+    cover_initials: string,
+    cover_tint: color,
+    has_cover_image: bool,
+    cover_image: image,
+    description: string,
+}
+
+export struct ChapterItem {
+    id: string,
+    index: int,
+    title: string,
+    is_current: bool,
+}
+
+export struct TextBlockItem {
+    id: string,
+    kind: string,
+    text: string,
+}
+
+export struct PendingPairItem {
+    request_id: string,
+    device_name: string,
+    device_type: string,
+    verification_code: string,
+    created_at: string,
+}
+
+export struct PairedDeviceItem {
+    id: string,
+    name: string,
+    device_type: string,
+    created_at: string,
+    last_seen_at: string,
+}
+
+export struct LibraryRootItem {
+    id: string,
+    display_name: string,
+    path: string,
+    last_scan_label: string,
+}
+
+export global Icons {
+    out property <string> library: "M4 5H9V19H4Z M10 5H15V19H10Z M16 6L20 5V19L16 19Z";
+    out property <string> reader: "M2 6C4.5 5 8 5 12 7C16 5 19.5 5 22 6V19C19.5 18 16 18 12 20C8 18 4.5 18 2 19Z M12 7V20";
+    out property <string> tailscale: "M10 13C10.8 13.9 12 14.3 13.1 14C13.6 13.9 14.1 13.6 14.5 13.2L17.5 10.2C18.9 8.8 18.9 6.5 17.5 5.1C16.1 3.7 13.8 3.7 12.4 5.1L10.9 6.6 M14 11C13.2 10.1 12 9.7 10.9 10C10.4 10.1 9.9 10.4 9.5 10.8L6.5 13.8C5.1 15.2 5.1 17.5 6.5 18.9C7.9 20.3 10.2 20.3 11.6 18.9L13.1 17.4";
+    out property <string> settings: "M12 8C9.8 8 8 9.8 8 12C8 14.2 9.8 16 12 16C14.2 16 16 14.2 16 12C16 9.8 14.2 8 12 8Z M12 2V4 M12 20V22 M4.9 4.9L6.3 6.3 M17.7 17.7L19.1 19.1 M2 12H4 M20 12H22 M4.9 19.1L6.3 17.7 M17.7 6.3L19.1 4.9";
+    out property <string> play: "M8 5L19 12L8 19Z";
+    out property <string> pause: "M6 5H10V19H6Z M14 5H18V19H14Z";
+    out property <string> prev_ch: "M6 5V19 M18 6L9 12L18 18Z";
+    out property <string> next_ch: "M18 5V19 M6 6L15 12L6 18Z";
+    out property <string> rewind: "M11 6L5 12L11 18 M19 6L13 12L19 18";
+    out property <string> forward: "M5 6L11 12L5 18 M13 6L19 12L13 18";
+    out property <string> expand: "M6 15L12 9L18 15";
+    out property <string> collapse: "M6 9L12 15L18 9";
+    out property <string> back: "M19 12H5 M12 19L5 12L12 5";
+    out property <string> refresh: "M21 12C21 17 17 21 12 21C7 21 3 17 3 12C3 7 7 3 12 3C15.3 3 18.2 4.8 19.8 7.5 M21 3V8H16";
+    out property <string> copy: "M9 9H20V20H9Z M5 15H4V4H15V5";
+    out property <string> check: "M5 12.5L9.5 17L19 7";
+    out property <string> close: "M6 6L18 18 M18 6L6 18";
+    out property <string> trash: "M4 7H20 M10 11V17 M14 11V17 M6 7L7 20H17L18 7 M9 7V4H15V7";
+    out property <string> plus: "M12 5V19 M5 12H19";
+    out property <string> minus: "M5 12H19";
+    out property <string> headphones: "M4 15V12C4 7.6 7.6 4 12 4C16.4 4 20 7.6 20 12V15 M4 14H7V20H4Z M17 14H20V20H17Z";
+    out property <string> sun: "M12 7C9.2 7 7 9.2 7 12C7 14.8 9.2 17 12 17C14.8 17 17 14.8 17 12C17 9.2 14.8 7 12 7Z M12 2V4 M12 20V22 M4.9 4.9L6.3 6.3 M17.7 17.7L19.1 19.1 M2 12H4 M20 12H22 M4.9 19.1L6.3 17.7 M17.7 6.3L19.1 4.9";
+    out property <string> moon: "M20 14.5C18.8 15.1 17.4 15.4 16 15.4C11.4 15.4 7.6 11.6 7.6 7C7.6 5.6 7.9 4.2 8.5 3C5.3 4.3 3 7.5 3 11.2C3 16.1 6.9 20 11.8 20C15.5 20 18.7 17.7 20 14.5Z";
+    out property <string> sepia: "M6 4H18V20H6Z M9 9H15 M9 13H15 M9 17H13";
+    out property <string> chevron_left: "M15 6L9 12L15 18";
+    out property <string> chevron_right: "M9 6L15 12L9 18";
+    out property <string> folder_plus: "M3 6H9L11 8H21V19H3Z M12 11V16 M9.5 13.5H14.5";
+}
+
+export global SyncTheme {
+    in-out property <bool> dark_mode: false;
+    // 0 = Light, 1 = Dark, 2 = Sepia
+    in-out property <int> reader_theme_index: 0;
+
+    out property <color> bg: dark_mode ? #141413 : #F7F5F0;
+    out property <color> surface: dark_mode ? #1D1D1B : #FFFFFF;
+    out property <color> surface_secondary: dark_mode ? #252421 : #EFECE4;
+    out property <color> surface_hover: dark_mode ? #2E2D29 : #E8E3D9;
+    out property <color> border: dark_mode ? #31312D : #E2DDD3;
+    out property <color> border_strong: dark_mode ? #47453F : #CEC7BA;
+
+    out property <color> text_primary: dark_mode ? #F2EFE9 : #1F1E1B;
+    out property <color> text_secondary: dark_mode ? #B6B1A6 : #5F5B53;
+    out property <color> accent: dark_mode ? #D6A876 : #B58454;
+    out property <color> accent_hover: dark_mode ? #E2BC90 : #9A6D41;
+    out property <color> accent_subtle: dark_mode ? #2F261D : #F3EAE0;
+    out property <color> accent_text: dark_mode ? #141413 : #FFFFFF;
+
+    out property <color> success: dark_mode ? #7FA886 : #3B6B44;
+    out property <color> success_subtle: dark_mode ? #1E2B20 : #EBF2EC;
+    out property <color> danger: dark_mode ? #D47A72 : #9E332B;
+    out property <color> danger_subtle: dark_mode ? #33201E : #F9EBE9;
+
+    out property <color> reader_bg: reader_theme_index == 2 ? #F2E8D5 : (reader_theme_index == 1 ? #141413 : #F7F5F0);
+    out property <color> reader_surface: reader_theme_index == 2 ? #FAF2E2 : (reader_theme_index == 1 ? #1D1D1B : #FFFFFF);
+    out property <color> reader_border: reader_theme_index == 2 ? #DCCEB3 : (reader_theme_index == 1 ? #31312D : #E2DDD3);
+    out property <color> reader_ink: reader_theme_index == 2 ? #2B241B : (reader_theme_index == 1 ? #F2EFE9 : #1F1E1B);
+    out property <color> reader_ink_secondary: reader_theme_index == 2 ? #665847 : (reader_theme_index == 1 ? #B6B1A6 : #5F5B53);
+
+    out property <length> radius_sm: 6px;
+    out property <length> radius_md: 8px;
+    out property <length> radius_lg: 12px;
+}
+
+component VectorIcon inherits Rectangle {
+    in property <string> commands;
+    in property <color> icon_color: SyncTheme.text_primary;
+    in property <bool> filled: false;
+    in property <length> icon_size: 18px;
+    in property <length> stroke_w: 1.9px;
+
+    width: icon_size;
+    height: icon_size;
+
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: root.commands;
+        stroke: root.filled ? transparent : root.icon_color;
+        stroke-width: root.filled ? 0px : root.stroke_w;
+        fill: root.filled ? root.icon_color : transparent;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
+}
+
+component IconButton inherits Rectangle {
+    in property <string> commands;
+    in property <bool> filled: false;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    in property <length> btn_size: 36px;
+    in property <length> icon_size: 18px;
+    in property <length> radius: SyncTheme.radius_sm;
+    in property <string> badge_text: "";
+    in property <string> tooltip: "";
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip;
+    height: btn_size;
+    width: root.badge_text != "" ? btn_size + 26px : btn_size;
+    border-radius: root.radius;
+    border-width: primary ? 0px : 1px;
+    border-color: danger ? SyncTheme.danger : (ta.has-hover ? SyncTheme.border_strong : SyncTheme.border);
+    background: !enabled ? SyncTheme.surface_secondary
+        : primary ? (ta.pressed ? SyncTheme.accent_hover : (ta.has-hover ? SyncTheme.accent_hover : SyncTheme.accent))
+        : danger ? (ta.has-hover ? SyncTheme.danger_subtle : SyncTheme.surface)
+        : (ta.has-hover ? SyncTheme.surface_hover : SyncTheme.surface);
+    opacity: enabled ? 1.0 : 0.5;
+
+    // Single icon: mathematically dead-center (zero hidden layout siblings)
+    if root.badge_text == "" : VectorIcon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        commands: root.commands;
+        filled: root.filled;
+        icon_size: root.icon_size;
+        icon_color: primary ? SyncTheme.accent_text : (danger ? SyncTheme.danger : SyncTheme.text_primary);
+    }
+
+    // Icon + short badge (e.g. "15", "30", sleep countdown): centered pair
+    if root.badge_text != "" : HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 4px;
+
+        Rectangle {
+            width: root.icon_size;
+            height: root.icon_size;
+            y: (parent.height - self.height) / 2;
+
+            VectorIcon {
+                commands: root.commands;
+                filled: root.filled;
+                icon_size: root.icon_size;
+                icon_color: primary ? SyncTheme.accent_text : (danger ? SyncTheme.danger : SyncTheme.text_primary);
+            }
+        }
+
+        Text {
+            text: root.badge_text;
+            font-size: 11px;
+            font-weight: 700;
+            color: primary ? SyncTheme.accent_text : (danger ? SyncTheme.danger : SyncTheme.text_primary);
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    in property <length> btn_height: 36px;
+    in property <string> tooltip: "";
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.tooltip != "" ? root.tooltip : root.label;
+    height: btn_height;
+    min-width: label-txt.preferred-width + 20px;
+    border-radius: SyncTheme.radius_sm;
+    border-width: primary ? 0px : 1px;
+    border-color: danger ? SyncTheme.danger : (ta.has-hover ? SyncTheme.border_strong : SyncTheme.border);
+    background: !enabled ? SyncTheme.surface_secondary
+        : primary ? (ta.pressed ? SyncTheme.accent_hover : (ta.has-hover ? SyncTheme.accent_hover : SyncTheme.accent))
+        : danger ? (ta.has-hover ? SyncTheme.danger_subtle : SyncTheme.surface)
+        : (ta.has-hover ? SyncTheme.surface_hover : SyncTheme.surface);
+    opacity: enabled ? 1.0 : 0.55;
+
+    label-txt := Text {
+        text: root.label;
+        color: primary ? SyncTheme.accent_text : (danger ? SyncTheme.danger : SyncTheme.text_primary);
+        font-size: 12px;
+        font-weight: primary ? 700 : 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Badge inherits Rectangle {
+    in property <string> text;
+    in property <bool> accent: false;
+    in property <bool> success: false;
+    in property <bool> danger: false;
+
+    height: 22px;
+    width: txt.preferred-width + 12px;
+    border-radius: 11px;
+    background: accent ? SyncTheme.accent_subtle
+        : success ? SyncTheme.success_subtle
+        : danger ? SyncTheme.danger_subtle
+        : SyncTheme.surface_secondary;
+
+    txt := Text {
+        text: root.text;
+        font-size: 11px;
+        font-weight: 600;
+        color: accent ? SyncTheme.accent
+            : success ? SyncTheme.success
+            : danger ? SyncTheme.danger
+            : SyncTheme.text_secondary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> icon_commands;
+    in property <bool> compact: false;
+    in property <bool> active: false;
+    in property <int> badge_count: 0;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
+    height: 40px;
+    border-radius: SyncTheme.radius_md;
+    background: active ? SyncTheme.accent_subtle : (ta.has-hover ? SyncTheme.surface_hover : transparent);
+
+    HorizontalLayout {
+        padding-left: compact ? 0px : 10px;
+        padding-right: compact ? 0px : 10px;
+        spacing: compact ? 0px : 10px;
+        alignment: compact ? center : start;
+
+        if !compact : Rectangle {
+            width: 3px;
+            height: 18px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 2px;
+            background: active ? SyncTheme.accent : transparent;
+        }
+
+        Rectangle {
+            width: 20px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+
+            VectorIcon {
+                commands: root.icon_commands;
+                icon_size: 18px;
+                icon_color: active ? SyncTheme.accent : SyncTheme.text_secondary;
+            }
+        }
+
+        if !compact : Text {
+            text: root.label;
+            color: active ? SyncTheme.accent : SyncTheme.text_primary;
+            font-size: 14px;
+            font-weight: active ? 600 : 400;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+
+        if !compact && badge_count > 0 : Rectangle {
+            width: max(20px, btxt.preferred-width + 10px);
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 10px;
+            background: SyncTheme.accent;
+
+            btxt := Text {
+                text: "\{badge_count}";
+                color: SyncTheme.accent_text;
+                font-size: 11px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    if compact && badge_count > 0 : Rectangle {
+        x: parent.width - 14px;
+        y: 6px;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: SyncTheme.accent;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component BottomNavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> icon_commands;
+    in property <bool> active: false;
+    in property <int> badge_count: 0;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    background: transparent;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+
+        Rectangle {
+            width: 22px;
+            height: 22px;
+            x: (parent.width - self.width) / 2;
+
+            VectorIcon {
+                commands: root.icon_commands;
+                icon_size: 20px;
+                icon_color: active ? SyncTheme.accent : SyncTheme.text_secondary;
+            }
+
+            if badge_count > 0 : Rectangle {
+                x: parent.width - 4px;
+                y: -2px;
+                width: 9px;
+                height: 9px;
+                border-radius: 5px;
+                background: SyncTheme.accent;
+            }
+        }
+
+        Text {
+            text: root.label;
+            font-size: 10px;
+            font-weight: active ? 700 : 500;
+            color: active ? SyncTheme.accent : SyncTheme.text_secondary;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SyncWindow inherits Window {
+    title: "Audionia Sync";
+    icon: @image-url("../../../assets/audionia_logo.png");
+    min-width: 360px;
+    min-height: 520px;
+    preferred-width: 1220px;
+    preferred-height: 780px;
+    background: SyncTheme.bg;
+    default-font-size: 14px;
+
+    // Responsive breakpoints
+    private property <bool> is_mobile_width: root.width < 680px;
+    private property <bool> is_compact_rail: root.width >= 680px && root.width < 920px;
+    private property <bool> is_compact: root.width < 760px;
+    private property <length> page_pad: root.is_mobile_width ? 14px : 24px;
+
+    // Navigation: 0 = Library, 1 = Reader, 2 = Tailscale, 3 = Settings
+    in-out property <int> active_tab: 2;
+    in-out property <bool> is_ru: false;
+    in-out property <bool> dark_mode: false;
+    in-out property <bool> player_expanded: false;
+    in-out property <string> selected_work_id: "";
+
+    // Status toast
+    in-out property <string> status_message: "";
+
+    // Library
+    in-out property <[WorkItem]> works: [];
+    in-out property <string> search_query: "";
+    in-out property <int> works_count: 0;
+    in-out property <bool> show_detail: false;
+    in-out property <WorkItem> detail_work;
+
+    // Tailscale / Pairing
+    in-out property <string> tailscale_state: "Checking...";
+    in-out property <bool> tailscale_connected: false;
+    in-out property <string> tailscale_url: "";
+    in-out property <string> local_url: "http://127.0.0.1:8095";
+    in-out property <string> lan_urls: "";
+    in-out property <string> server_name: "";
+    in-out property <bool> url_copied: false;
+    in-out property <[PendingPairItem]> pending_pairs: [];
+    in-out property <[PairedDeviceItem]> paired_devices: [];
+
+    // Reader
+    in-out property <string> reader_title: "";
+    in-out property <string> reader_chapter_title: "";
+    in-out property <int> reader_chapter_index: 0;
+    in-out property <int> reader_chapter_count: 0;
+    in-out property <int> reader_font_size: 17;
+    in-out property <int> reader_theme_index: 0;
+    in-out property <[ChapterItem]> reader_chapters: [];
+    in-out property <[TextBlockItem]> reader_blocks: [];
+    in-out property <bool> reader_has_book: false;
+
+    // Settings
+    in-out property <string> data_dir_label: "";
+    in-out property <string> new_folder_path: "";
+    in-out property <string> scan_status: "";
+    in-out property <bool> is_scanning: false;
+    in-out property <[LibraryRootItem]> library_roots: [];
+
+    // Audio player
+    in-out property <bool> has_active_audio: false;
+    in-out property <bool> is_playing: false;
+    in-out property <string> player_title: "";
+    in-out property <string> player_author: "";
+    in-out property <string> player_chapter: "";
+    in-out property <string> player_position_label: "0:00";
+    in-out property <string> player_duration_label: "0:00";
+    in-out property <float> player_progress: 0.0;
+    in-out property <float> player_speed: 1.0;
+    in-out property <string> player_speed_label: "1.0x";
+    in-out property <string> sleep_timer_label: "";
+    in-out property <bool> player_has_cover: false;
+    in-out property <image> player_cover_image;
+    in-out property <string> player_cover_initials: "AU";
+
+    // Callbacks
+    callback search_changed(string);
+    callback select_work(string);
+    callback close_detail();
+    callback open_reader(string);
+    callback open_audio(string);
+
+    callback copy_tailscale_url();
+    callback copy_local_url();
+    callback approve_pair(string);
+    callback reject_pair(string);
+    callback revoke_device(string);
+    callback refresh_sync();
+
+    callback reader_prev_chapter();
+    callback reader_next_chapter();
+    callback reader_font_dec();
+    callback reader_font_inc();
+    callback reader_set_theme(int);
+
+    callback set_language(bool);
+    callback set_dark_mode(bool);
+    callback add_folder(string);
+    callback remove_folder(string);
+    callback rescan_library();
+
+    callback player_toggle_play();
+    callback player_seek_back();
+    callback player_seek_forward();
+    callback player_prev_chapter();
+    callback player_next_chapter();
+    callback player_cycle_speed();
+    callback player_cycle_sleep();
+    callback player_seek_fraction(float);
+
+    changed dark_mode => { SyncTheme.dark_mode = dark_mode; }
+    changed reader_theme_index => { SyncTheme.reader_theme_index = reader_theme_index; }
+
+    // Root shell
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        spacing: 0px;
+
+        // Compact top bar for mobile widths
+        if root.is_mobile_width : Rectangle {
+            height: 48px;
+            background: SyncTheme.surface;
+
+            Rectangle {
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
+                background: SyncTheme.border;
+            }
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 8px;
+
+                Image {
+                    source: @image-url("../../../assets/audionia_logo.png");
+                    width: 26px;
+                    height: 26px;
+                    y: (parent.height - self.height) / 2;
+                    image-fit: contain;
+                }
+
+                Text {
+                    text: "Audionia Sync";
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: SyncTheme.text_primary;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+
+                Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 5px;
+                    background: root.tailscale_connected ? SyncTheme.success : SyncTheme.accent;
+                }
+            }
+        }
+
+        // Upper area: left rail (desktop/tablet) + active content
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 0px;
+
+            // Adaptive Left Navigation Rail (hidden on mobile widths)
+            if !root.is_mobile_width : Rectangle {
+                width: root.is_compact_rail ? 64px : 204px;
+                background: SyncTheme.surface;
+                border-width: 0px;
+
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    height: parent.height;
+                    background: SyncTheme.border;
+                }
+
+                VerticalLayout {
+                    padding: root.is_compact_rail ? 10px : 14px;
+                    spacing: 6px;
+
+                    // Brand Header
+                    HorizontalLayout {
+                        spacing: 10px;
+                        padding-bottom: 10px;
+                        alignment: root.is_compact_rail ? center : start;
+
+                        Image {
+                            source: @image-url("../../../assets/audionia_logo.png");
+                            width: 30px;
+                            height: 30px;
+                            image-fit: contain;
+                        }
+
+                        if !root.is_compact_rail : VerticalLayout {
+                            spacing: 1px;
+                            alignment: center;
+                            Text {
+                                text: "Audionia Sync";
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: SyncTheme.text_primary;
+                            }
+                            Text {
+                                text: root.is_ru ? "Tailscale" : "Tailscale Server";
+                                font-size: 11px;
+                                color: root.tailscale_connected ? SyncTheme.success : SyncTheme.text_secondary;
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 1px; background: SyncTheme.border; }
+                    Rectangle { height: 4px; }
+
+                    NavItem {
+                        label: root.is_ru ? "Библиотека" : "Library";
+                        icon_commands: Icons.library;
+                        compact: root.is_compact_rail;
+                        active: root.active_tab == 0;
+                        clicked => { root.active_tab = 0; }
+                    }
+                    NavItem {
+                        label: root.is_ru ? "Читалка" : "Reader";
+                        icon_commands: Icons.reader;
+                        compact: root.is_compact_rail;
+                        active: root.active_tab == 1;
+                        clicked => { root.active_tab = 1; }
+                    }
+                    NavItem {
+                        label: root.is_ru ? "Подключение" : "Tailscale";
+                        icon_commands: Icons.tailscale;
+                        compact: root.is_compact_rail;
+                        active: root.active_tab == 2;
+                        badge_count: root.pending_pairs.length;
+                        clicked => { root.active_tab = 2; }
+                    }
+                    NavItem {
+                        label: root.is_ru ? "Настройки" : "Settings";
+                        icon_commands: Icons.settings;
+                        compact: root.is_compact_rail;
+                        active: root.active_tab == 3;
+                        clicked => { root.active_tab = 3; }
+                    }
+
+                    Rectangle { vertical-stretch: 1; }
+
+                    // Compact server indicator at bottom of rail
+                    Rectangle {
+                        border-radius: SyncTheme.radius_md;
+                        background: SyncTheme.surface_secondary;
+                        height: root.is_compact_rail ? 36px : 60px;
+
+                        if root.is_compact_rail : Rectangle {
+                            width: 10px;
+                            height: 10px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 5px;
+                            background: root.tailscale_connected ? SyncTheme.success : SyncTheme.accent;
+                        }
+
+                        if !root.is_compact_rail : VerticalLayout {
+                            padding: 10px;
+                            spacing: 4px;
+                            alignment: center;
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Rectangle {
+                                    width: 8px;
+                                    height: 8px;
+                                    y: (parent.height - self.height) / 2;
+                                    border-radius: 4px;
+                                    background: root.tailscale_connected ? SyncTheme.success : SyncTheme.accent;
+                                }
+                                Text {
+                                    text: root.tailscale_connected
+                                        ? (root.is_ru ? "Онлайн" : "Online")
+                                        : (root.is_ru ? "Локально" : "Local only");
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    color: SyncTheme.text_primary;
+                                }
+                            }
+                            Text {
+                                text: root.is_ru
+                                    ? "Книг: \{root.works_count}"
+                                    : "Books: \{root.works_count}";
+                                font-size: 11px;
+                                color: SyncTheme.text_secondary;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Main Content Area
+            Rectangle {
+                horizontal-stretch: 1;
+                background: SyncTheme.bg;
+                clip: true;
+
+                // TAB 0: LIBRARY
+                if root.active_tab == 0 && !root.show_detail : VerticalLayout {
+                    padding: root.page_pad;
+                    spacing: 14px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Text {
+                            text: root.is_ru ? "Библиотека" : "Library";
+                            font-size: root.is_mobile_width ? 20px : 24px;
+                            font-weight: 700;
+                            color: SyncTheme.text_primary;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+
+                        // Responsive Search box
+                        Rectangle {
+                            width: root.is_mobile_width ? 160px : 260px;
+                            height: 36px;
+                            border-radius: SyncTheme.radius_md;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            Rectangle {
+                                x: 10px;
+                                y: 0px;
+                                width: parent.width - 20px;
+                                height: parent.height;
+
+                                if root.search_query == "" : Text {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    text: root.is_ru ? "Поиск..." : "Search...";
+                                    color: SyncTheme.text_secondary;
+                                    font-size: 13px;
+                                    vertical-alignment: center;
+                                }
+                                search-input := TextInput {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    text <=> root.search_query;
+                                    font-size: 13px;
+                                    color: SyncTheme.text_primary;
+                                    vertical-alignment: center;
+                                    edited => { root.search_changed(self.text); }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.works.length == 0 : Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: SyncTheme.radius_lg;
+                        background: SyncTheme.surface;
+                        border-width: 1px;
+                        border-color: SyncTheme.border;
+
+                        VerticalLayout {
+                            alignment: center;
+                            padding: 20px;
+                            spacing: 10px;
+                            Text {
+                                text: root.is_ru ? "Библиотека пока пуста" : "Your library is empty";
+                                font-size: 18px;
+                                font-weight: 600;
+                                color: SyncTheme.text_primary;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: root.is_ru
+                                    ? "Добавьте папку с книгами или аудиокнигами в Настройках."
+                                    : "Add a folder with ebooks or audiobooks in Settings.";
+                                font-size: 13px;
+                                color: SyncTheme.text_secondary;
+                                horizontal-alignment: center;
+                                wrap: word-wrap;
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                IconButton {
+                                    commands: Icons.settings;
+                                    primary: true;
+                                    btn_size: 40px;
+                                    tooltip: root.is_ru ? "Настройки" : "Settings";
+                                    clicked => { root.active_tab = 3; }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.works.length > 0 : Flickable {
+                        vertical-stretch: 1;
+                        content-width: self.width;
+                        content-height: grid-layout.preferred-height;
+
+                        grid-layout := VerticalLayout {
+                            spacing: 10px;
+                            padding-bottom: 16px;
+
+                            for work in root.works : Rectangle {
+                                height: root.is_mobile_width ? 98px : 112px;
+                                border-radius: SyncTheme.radius_lg;
+                                background: wta.has-hover ? SyncTheme.surface_hover : SyncTheme.surface;
+                                border-width: 1px;
+                                border-color: SyncTheme.border;
+
+                                HorizontalLayout {
+                                    padding: root.is_mobile_width ? 10px : 12px;
+                                    spacing: root.is_mobile_width ? 10px : 14px;
+
+                                    // Cover art
+                                    Rectangle {
+                                        width: root.is_mobile_width ? 54px : 64px;
+                                        height: root.is_mobile_width ? 76px : 88px;
+                                        border-radius: 6px;
+                                        background: work.cover_tint;
+                                        clip: true;
+
+                                        if work.has_cover_image : Image {
+                                            source: work.cover_image;
+                                            width: parent.width;
+                                            height: parent.height;
+                                            image-fit: cover;
+                                        }
+                                        if !work.has_cover_image : Text {
+                                            text: work.cover_initials;
+                                            font-size: 16px;
+                                            font-weight: 700;
+                                            color: #4A443B;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    // Info
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 5px;
+                                        alignment: center;
+
+                                        Text {
+                                            text: work.title;
+                                            font-size: 15px;
+                                            font-weight: 600;
+                                            color: SyncTheme.text_primary;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: work.author;
+                                            font-size: 13px;
+                                            color: SyncTheme.text_secondary;
+                                            overflow: elide;
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            alignment: start;
+                                            if work.has_ebook : Badge {
+                                                text: root.is_ru ? "Книга" : "Ebook";
+                                                accent: true;
+                                            }
+                                            if work.has_audio : Badge {
+                                                text: root.is_ru ? "Аудио" : "Audio";
+                                                success: true;
+                                            }
+                                            if !root.is_mobile_width && work.reading_label != "" : Text {
+                                                text: work.reading_label;
+                                                font-size: 11px;
+                                                color: SyncTheme.text_secondary;
+                                                vertical-alignment: center;
+                                            }
+                                            if !root.is_mobile_width && work.listening_label != "" : Text {
+                                                text: work.listening_label;
+                                                font-size: 11px;
+                                                color: SyncTheme.text_secondary;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+
+                                        // Progress bars
+                                        if work.reading_progress > 0.0 || work.listening_progress > 0.0 : HorizontalLayout {
+                                            spacing: 8px;
+                                            if work.reading_progress > 0.0 : Rectangle {
+                                                height: 4px;
+                                                horizontal-stretch: 1;
+                                                border-radius: 2px;
+                                                background: SyncTheme.surface_secondary;
+                                                Rectangle {
+                                                    x: 0px;
+                                                    height: 4px;
+                                                    width: parent.width * max(0.0, min(1.0, work.reading_progress));
+                                                    border-radius: 2px;
+                                                    background: SyncTheme.accent;
+                                                }
+                                            }
+                                            if work.listening_progress > 0.0 : Rectangle {
+                                                height: 4px;
+                                                horizontal-stretch: 1;
+                                                border-radius: 2px;
+                                                background: SyncTheme.surface_secondary;
+                                                Rectangle {
+                                                    x: 0px;
+                                                    height: 4px;
+                                                    width: parent.width * max(0.0, min(1.0, work.listening_progress));
+                                                    border-radius: 2px;
+                                                    background: SyncTheme.success;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                wta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.select_work(work.id); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // BOOK DETAIL (adaptive vertical/horizontal layout)
+                if root.active_tab == 0 && root.show_detail : Flickable {
+                    content-width: self.width;
+                    content-height: detail-col.preferred-height;
+
+                    detail-col := VerticalLayout {
+                        padding: root.page_pad;
+                        spacing: 16px;
+
+                        HorizontalLayout {
+                            alignment: start;
+                            IconButton {
+                                commands: Icons.back;
+                                tooltip: root.is_ru ? "Назад к библиотеке" : "Back to Library";
+                                clicked => { root.close_detail(); }
+                            }
+                        }
+
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+                            width: min(920px, parent.width - 2 * root.page_pad);
+                            x: (parent.width - self.width) / 2;
+
+                            // Wide side-by-side detail
+                            if !root.is_compact : HorizontalLayout {
+                                padding: 28px;
+                                spacing: 28px;
+
+                                Rectangle {
+                                    width: 176px;
+                                    height: 254px;
+                                    border-radius: 10px;
+                                    background: root.detail_work.cover_tint;
+                                    clip: true;
+
+                                    if root.detail_work.has_cover_image : Image {
+                                        source: root.detail_work.cover_image;
+                                        width: parent.width;
+                                        height: parent.height;
+                                        image-fit: cover;
+                                    }
+                                    if !root.detail_work.has_cover_image : Text {
+                                        text: root.detail_work.cover_initials;
+                                        font-size: 36px;
+                                        font-weight: 700;
+                                        color: #4A443B;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 14px;
+                                    alignment: center;
+
+                                    Text {
+                                        text: root.detail_work.title;
+                                        font-size: 26px;
+                                        font-weight: 700;
+                                        color: SyncTheme.text_primary;
+                                        wrap: word-wrap;
+                                    }
+                                    Text {
+                                        text: root.detail_work.author;
+                                        font-size: 16px;
+                                        color: SyncTheme.text_secondary;
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        alignment: start;
+                                        if root.detail_work.has_ebook : Badge {
+                                            text: root.is_ru ? "Электронная книга" : "Ebook";
+                                            accent: true;
+                                        }
+                                        if root.detail_work.has_audio : Badge {
+                                            text: root.is_ru ? "Аудиокнига" : "Audiobook";
+                                            success: true;
+                                        }
+                                    }
+                                    if root.detail_work.reading_label != "" || root.detail_work.listening_label != "" : VerticalLayout {
+                                        spacing: 8px;
+                                        padding-top: 2px;
+                                        if root.detail_work.reading_label != "" : VerticalLayout {
+                                            spacing: 4px;
+                                            HorizontalLayout {
+                                                Text {
+                                                    text: root.is_ru ? "Прочитано" : "Reading";
+                                                    font-size: 12px;
+                                                    color: SyncTheme.text_secondary;
+                                                    horizontal-stretch: 1;
+                                                }
+                                                Text {
+                                                    text: root.detail_work.reading_label;
+                                                    font-size: 12px;
+                                                    font-weight: 600;
+                                                    color: SyncTheme.accent;
+                                                }
+                                            }
+                                            Rectangle {
+                                                height: 6px;
+                                                border-radius: 3px;
+                                                background: SyncTheme.surface_secondary;
+                                                Rectangle {
+                                                    x: 0px;
+                                                    y: 0px;
+                                                    height: 6px;
+                                                    width: parent.width * max(0.0, min(1.0, root.detail_work.reading_progress));
+                                                    border-radius: 3px;
+                                                    background: SyncTheme.accent;
+                                                }
+                                            }
+                                        }
+                                        if root.detail_work.listening_label != "" : VerticalLayout {
+                                            spacing: 4px;
+                                            HorizontalLayout {
+                                                Text {
+                                                    text: root.is_ru ? "Прослушано" : "Listening";
+                                                    font-size: 12px;
+                                                    color: SyncTheme.text_secondary;
+                                                    horizontal-stretch: 1;
+                                                }
+                                                Text {
+                                                    text: root.detail_work.listening_label;
+                                                    font-size: 12px;
+                                                    font-weight: 600;
+                                                    color: SyncTheme.success;
+                                                }
+                                            }
+                                            Rectangle {
+                                                height: 6px;
+                                                border-radius: 3px;
+                                                background: SyncTheme.surface_secondary;
+                                                Rectangle {
+                                                    x: 0px;
+                                                    y: 0px;
+                                                    height: 6px;
+                                                    width: parent.width * max(0.0, min(1.0, root.detail_work.listening_progress));
+                                                    border-radius: 3px;
+                                                    background: SyncTheme.success;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 10px;
+                                        alignment: start;
+                                        if root.detail_work.has_ebook : IconButton {
+                                            commands: Icons.reader;
+                                            primary: true;
+                                            btn_size: 44px;
+                                            icon_size: 20px;
+                                            tooltip: root.is_ru ? "Читать" : "Read";
+                                            clicked => { root.open_reader(root.detail_work.id); }
+                                        }
+                                        if root.detail_work.has_audio : IconButton {
+                                            commands: Icons.headphones;
+                                            primary: !root.detail_work.has_ebook;
+                                            btn_size: 44px;
+                                            icon_size: 20px;
+                                            tooltip: root.is_ru ? "Слушать" : "Listen";
+                                            clicked => { root.open_audio(root.detail_work.id); }
+                                        }
+                                    }
+                                    if root.detail_work.description != "" : Text {
+                                        text: root.detail_work.description;
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+
+                            // Compact stacked detail
+                            if root.is_compact : VerticalLayout {
+                                padding: 16px;
+                                spacing: 14px;
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 140px;
+                                        height: 200px;
+                                        border-radius: 8px;
+                                        background: root.detail_work.cover_tint;
+                                        clip: true;
+
+                                        if root.detail_work.has_cover_image : Image {
+                                            source: root.detail_work.cover_image;
+                                            width: parent.width;
+                                            height: parent.height;
+                                            image-fit: cover;
+                                        }
+                                        if !root.detail_work.has_cover_image : Text {
+                                            text: root.detail_work.cover_initials;
+                                            font-size: 32px;
+                                            font-weight: 700;
+                                            color: #4A443B;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: root.detail_work.title;
+                                    font-size: 20px;
+                                    font-weight: 700;
+                                    color: SyncTheme.text_primary;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: root.detail_work.author;
+                                    font-size: 14px;
+                                    color: SyncTheme.text_secondary;
+                                    horizontal-alignment: center;
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    alignment: center;
+                                    if root.detail_work.has_ebook : IconButton {
+                                        commands: Icons.reader;
+                                        primary: true;
+                                        btn_size: 44px;
+                                        icon_size: 22px;
+                                        tooltip: root.is_ru ? "Читать" : "Read";
+                                        clicked => { root.open_reader(root.detail_work.id); }
+                                    }
+                                    if root.detail_work.has_audio : IconButton {
+                                        commands: Icons.headphones;
+                                        primary: !root.detail_work.has_ebook;
+                                        btn_size: 44px;
+                                        icon_size: 22px;
+                                        tooltip: root.is_ru ? "Слушать" : "Listen";
+                                        clicked => { root.open_audio(root.detail_work.id); }
+                                    }
+                                }
+                                if root.detail_work.description != "" : Text {
+                                    text: root.detail_work.description;
+                                    font-size: 13px;
+                                    color: SyncTheme.text_secondary;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // TAB 1: READER
+                if root.active_tab == 1 : Rectangle {
+                    background: SyncTheme.reader_bg;
+
+                    VerticalLayout {
+                        spacing: 0px;
+
+                        // Pinned Reader Toolbar
+                        Rectangle {
+                            height: 52px;
+                            background: SyncTheme.reader_surface;
+                            border-width: 0px;
+
+                            Rectangle {
+                                y: parent.height - 1px;
+                                width: parent.width;
+                                height: 1px;
+                                background: SyncTheme.reader_border;
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                spacing: 6px;
+                                alignment: start;
+
+                                Text {
+                                    text: root.reader_has_book
+                                        ? root.reader_title
+                                        : (root.is_ru ? "Читалка" : "Reader");
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    color: SyncTheme.reader_ink;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                }
+
+                                if root.reader_has_book : HorizontalLayout {
+                                    spacing: 4px;
+                                    IconButton {
+                                        commands: Icons.chevron_left;
+                                        btn_size: 32px;
+                                        icon_size: 16px;
+                                        enabled: root.reader_chapter_index > 0;
+                                        tooltip: root.is_ru ? "Пред. глава" : "Prev chapter";
+                                        clicked => { root.reader_prev_chapter(); }
+                                    }
+                                    Text {
+                                        text: "\{root.reader_chapter_index + 1}/\{max(1, root.reader_chapter_count)}";
+                                        font-size: 12px;
+                                        color: SyncTheme.reader_ink_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                    IconButton {
+                                        commands: Icons.chevron_right;
+                                        btn_size: 32px;
+                                        icon_size: 16px;
+                                        enabled: root.reader_chapter_index + 1 < root.reader_chapter_count;
+                                        tooltip: root.is_ru ? "След. глава" : "Next chapter";
+                                        clicked => { root.reader_next_chapter(); }
+                                    }
+                                    IconButton {
+                                        commands: Icons.minus;
+                                        btn_size: 32px;
+                                        icon_size: 15px;
+                                        tooltip: root.is_ru ? "Уменьшить шрифт" : "Decrease font";
+                                        clicked => { root.reader_font_dec(); }
+                                    }
+                                    IconButton {
+                                        commands: Icons.plus;
+                                        btn_size: 32px;
+                                        icon_size: 15px;
+                                        tooltip: root.is_ru ? "Увеличить шрифт" : "Increase font";
+                                        clicked => { root.reader_font_inc(); }
+                                    }
+                                    if !root.is_mobile_width : IconButton {
+                                        commands: Icons.sun;
+                                        primary: root.reader_theme_index == 0;
+                                        btn_size: 32px;
+                                        icon_size: 16px;
+                                        tooltip: root.is_ru ? "Светлая" : "Light";
+                                        clicked => { root.reader_set_theme(0); }
+                                    }
+                                    if !root.is_mobile_width : IconButton {
+                                        commands: Icons.moon;
+                                        primary: root.reader_theme_index == 1;
+                                        btn_size: 32px;
+                                        icon_size: 16px;
+                                        tooltip: root.is_ru ? "Темная" : "Dark";
+                                        clicked => { root.reader_set_theme(1); }
+                                    }
+                                    if !root.is_mobile_width : IconButton {
+                                        commands: Icons.sepia;
+                                        primary: root.reader_theme_index == 2;
+                                        btn_size: 32px;
+                                        icon_size: 16px;
+                                        tooltip: root.is_ru ? "Сепия" : "Sepia";
+                                        clicked => { root.reader_set_theme(2); }
+                                    }
+                                }
+                            }
+                        }
+
+                        if !root.reader_has_book : Rectangle {
+                            vertical-stretch: 1;
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 12px;
+                                Text {
+                                    text: root.is_ru ? "Выберите книгу для чтения" : "Select a book to read";
+                                    font-size: 18px;
+                                    font-weight: 600;
+                                    color: SyncTheme.reader_ink;
+                                    horizontal-alignment: center;
+                                }
+                                HorizontalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        commands: Icons.library;
+                                        primary: true;
+                                        btn_size: 44px;
+                                        icon_size: 20px;
+                                        tooltip: root.is_ru ? "Библиотека" : "Library";
+                                        clicked => { root.active_tab = 0; }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.reader_has_book : Flickable {
+                            vertical-stretch: 1;
+                            content-width: self.width;
+                            content-height: reader-content.preferred-height;
+
+                            reader-content := VerticalLayout {
+                                padding-left: root.is_mobile_width ? 16px : 48px;
+                                padding-right: root.is_mobile_width ? 16px : 48px;
+                                padding-top: 24px;
+                                padding-bottom: 48px;
+                                spacing: 14px;
+
+                                if root.reader_chapter_title != "" : Text {
+                                    text: root.reader_chapter_title;
+                                    font-size: root.reader_font_size * 1px + 6px;
+                                    font-weight: 700;
+                                    color: SyncTheme.reader_ink;
+                                    wrap: word-wrap;
+                                }
+
+                                for block in root.reader_blocks : Text {
+                                    text: block.text;
+                                    font-size: block.kind == "heading"
+                                        ? root.reader_font_size * 1px + 4px
+                                        : root.reader_font_size * 1px;
+                                    font-weight: block.kind == "heading" ? 700 : 400;
+                                    color: SyncTheme.reader_ink;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // TAB 2: TAILSCALE
+                if root.active_tab == 2 : Flickable {
+                    content-width: self.width;
+                    content-height: sync-col.preferred-height;
+
+                    sync-col := VerticalLayout {
+                        padding: root.page_pad;
+                        spacing: 16px;
+
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout {
+                                spacing: 2px;
+                                horizontal-stretch: 1;
+                                Text {
+                                    text: root.is_ru ? "Подключение Tailscale" : "Tailscale Sync";
+                                    font-size: root.is_mobile_width ? 20px : 24px;
+                                    font-weight: 700;
+                                    color: SyncTheme.text_primary;
+                                }
+                                Text {
+                                    text: root.is_ru
+                                        ? "Подключите Audionia на Android по сети Tailscale."
+                                        : "Pair your Android Audionia app over Tailscale.";
+                                    font-size: 13px;
+                                    color: SyncTheme.text_secondary;
+                                    wrap: word-wrap;
+                                }
+                            }
+                            IconButton {
+                                commands: Icons.refresh;
+                                btn_size: 36px;
+                                y: (parent.height - self.height) / 2;
+                                tooltip: root.is_ru ? "Обновить" : "Refresh";
+                                clicked => { root.refresh_sync(); }
+                            }
+                        }
+
+                        // Status Card
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Text {
+                                        text: root.is_ru ? "Статус сервера" : "Server Status";
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                        color: SyncTheme.text_primary;
+                                        vertical-alignment: center;
+                                    }
+                                    Badge {
+                                        y: (parent.height - self.height) / 2;
+                                        text: root.tailscale_state;
+                                        success: root.tailscale_connected;
+                                        accent: !root.tailscale_connected;
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    if !root.is_mobile_width : Text {
+                                        text: root.is_ru
+                                            ? "Книг: \{root.works_count}"
+                                            : "Books: \{root.works_count}";
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                Rectangle { height: 1px; background: SyncTheme.border; }
+
+                                // Tailscale URL row (responsive stack when compact)
+                                if !root.is_compact : HorizontalLayout {
+                                    spacing: 12px;
+                                    Text {
+                                        width: 120px;
+                                        text: root.is_ru ? "URL Tailscale:" : "Tailscale URL:";
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.tailscale_url != ""
+                                            ? root.tailscale_url
+                                            : (root.is_ru ? "Tailscale не обнаружен" : "Tailscale not detected");
+                                        font-size: 14px;
+                                        font-weight: 600;
+                                        color: root.tailscale_url != "" ? SyncTheme.accent : SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    if root.tailscale_url != "" : IconButton {
+                                        commands: root.url_copied ? Icons.check : Icons.copy;
+                                        primary: true;
+                                        btn_size: 36px;
+                                        y: (parent.height - self.height) / 2;
+                                        tooltip: root.is_ru ? "Копировать URL Tailscale" : "Copy Tailscale URL";
+                                        clicked => { root.copy_tailscale_url(); }
+                                    }
+                                }
+                                if root.is_compact : VerticalLayout {
+                                    spacing: 4px;
+                                    Text {
+                                        text: root.is_ru ? "URL Tailscale:" : "Tailscale URL:";
+                                        font-size: 12px;
+                                        color: SyncTheme.text_secondary;
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: root.tailscale_url != ""
+                                                ? root.tailscale_url
+                                                : (root.is_ru ? "Tailscale не обнаружен" : "Tailscale not detected");
+                                            font-size: 14px;
+                                            font-weight: 600;
+                                            color: root.tailscale_url != "" ? SyncTheme.accent : SyncTheme.text_secondary;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                        if root.tailscale_url != "" : IconButton {
+                                            commands: root.url_copied ? Icons.check : Icons.copy;
+                                            primary: true;
+                                            btn_size: 36px;
+                                            y: (parent.height - self.height) / 2;
+                                            tooltip: root.is_ru ? "Копировать URL Tailscale" : "Copy Tailscale URL";
+                                            clicked => { root.copy_tailscale_url(); }
+                                        }
+                                    }
+                                }
+
+                                // Local URL row
+                                if !root.is_compact : HorizontalLayout {
+                                    spacing: 12px;
+                                    Text {
+                                        width: 120px;
+                                        text: root.is_ru ? "Локальный URL:" : "Local URL:";
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.local_url;
+                                        font-size: 13px;
+                                        color: SyncTheme.text_primary;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    IconButton {
+                                        commands: Icons.copy;
+                                        btn_size: 36px;
+                                        y: (parent.height - self.height) / 2;
+                                        tooltip: root.is_ru ? "Копировать" : "Copy";
+                                        clicked => { root.copy_local_url(); }
+                                    }
+                                }
+                                if root.is_compact : VerticalLayout {
+                                    spacing: 4px;
+                                    Text {
+                                        text: root.is_ru ? "Локальный URL:" : "Local URL:";
+                                        font-size: 12px;
+                                        color: SyncTheme.text_secondary;
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            text: root.local_url;
+                                            font-size: 13px;
+                                            color: SyncTheme.text_primary;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                        IconButton {
+                                            commands: Icons.copy;
+                                            btn_size: 36px;
+                                            y: (parent.height - self.height) / 2;
+                                            tooltip: root.is_ru ? "Копировать" : "Copy";
+                                            clicked => { root.copy_local_url(); }
+                                        }
+                                    }
+                                }
+
+                                // LAN URLs row
+                                if root.lan_urls != "" : VerticalLayout {
+                                    spacing: 2px;
+                                    Text {
+                                        text: root.is_ru ? "Локальная сеть:" : "LAN URLs:";
+                                        font-size: 12px;
+                                        color: SyncTheme.text_secondary;
+                                    }
+                                    Text {
+                                        text: root.lan_urls;
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Incoming Pairing Requests Card
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: root.pending_pairs.length > 0 ? SyncTheme.accent : SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    Text {
+                                        text: root.is_ru ? "Входящие запросы сопряжения" : "Incoming Pairing Requests";
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                        color: SyncTheme.text_primary;
+                                        vertical-alignment: center;
+                                    }
+                                    if root.pending_pairs.length > 0 : Badge {
+                                        text: "\{root.pending_pairs.length}";
+                                        accent: true;
+                                    }
+                                }
+
+                                if root.pending_pairs.length == 0 : Text {
+                                    text: root.is_ru
+                                        ? "Ожидающих запросов нет. Введите URL Tailscale в приложении на Android."
+                                        : "No pending requests. Enter the Tailscale URL in Audionia on Android.";
+                                    font-size: 13px;
+                                    color: SyncTheme.text_secondary;
+                                    wrap: word-wrap;
+                                }
+
+                                for item in root.pending_pairs : Rectangle {
+                                    border-radius: SyncTheme.radius_md;
+                                    background: SyncTheme.accent_subtle;
+                                    border-width: 1px;
+                                    border-color: SyncTheme.accent;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 10px;
+
+                                        if !root.is_mobile_width : HorizontalLayout {
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                horizontal-stretch: 1;
+                                                spacing: 2px;
+                                                alignment: center;
+                                                Text {
+                                                    text: item.device_name;
+                                                    font-size: 14px;
+                                                    font-weight: 600;
+                                                    color: SyncTheme.text_primary;
+                                                    overflow: elide;
+                                                }
+                                                Text {
+                                                    text: item.device_type;
+                                                    font-size: 12px;
+                                                    color: SyncTheme.text_secondary;
+                                                }
+                                            }
+
+                                            Rectangle {
+                                                width: 124px;
+                                                height: 40px;
+                                                border-radius: SyncTheme.radius_sm;
+                                                background: SyncTheme.surface;
+                                                border-width: 1px;
+                                                border-color: SyncTheme.accent;
+
+                                                Text {
+                                                    text: item.verification_code;
+                                                    font-size: 20px;
+                                                    font-weight: 700;
+                                                    letter-spacing: 3px;
+                                                    color: SyncTheme.accent;
+                                                    horizontal-alignment: center;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                spacing: 6px;
+                                                alignment: center;
+                                                IconButton {
+                                                    commands: Icons.check;
+                                                    primary: true;
+                                                    btn_size: 38px;
+                                                    tooltip: root.is_ru ? "Одобрить" : "Approve";
+                                                    clicked => { root.approve_pair(item.request_id); }
+                                                }
+                                                IconButton {
+                                                    commands: Icons.close;
+                                                    danger: true;
+                                                    btn_size: 38px;
+                                                    tooltip: root.is_ru ? "Отклонить" : "Reject";
+                                                    clicked => { root.reject_pair(item.request_id); }
+                                                }
+                                            }
+                                        }
+
+                                        if root.is_mobile_width : VerticalLayout {
+                                            spacing: 10px;
+                                            VerticalLayout {
+                                                spacing: 2px;
+                                                Text {
+                                                    text: item.device_name;
+                                                    font-size: 14px;
+                                                    font-weight: 600;
+                                                    color: SyncTheme.text_primary;
+                                                    overflow: elide;
+                                                }
+                                                Text {
+                                                    text: item.device_type;
+                                                    font-size: 12px;
+                                                    color: SyncTheme.text_secondary;
+                                                }
+                                            }
+                                            HorizontalLayout {
+                                                spacing: 8px;
+                                                Rectangle {
+                                                    horizontal-stretch: 1;
+                                                    height: 40px;
+                                                    border-radius: SyncTheme.radius_sm;
+                                                    background: SyncTheme.surface;
+                                                    border-width: 1px;
+                                                    border-color: SyncTheme.accent;
+
+                                                    Text {
+                                                        text: item.verification_code;
+                                                        font-size: 20px;
+                                                        font-weight: 700;
+                                                        letter-spacing: 3px;
+                                                        color: SyncTheme.accent;
+                                                        horizontal-alignment: center;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                                IconButton {
+                                                    commands: Icons.check;
+                                                    primary: true;
+                                                    btn_size: 40px;
+                                                    tooltip: root.is_ru ? "Одобрить" : "Approve";
+                                                    clicked => { root.approve_pair(item.request_id); }
+                                                }
+                                                IconButton {
+                                                    commands: Icons.close;
+                                                    danger: true;
+                                                    btn_size: 40px;
+                                                    tooltip: root.is_ru ? "Отклонить" : "Reject";
+                                                    clicked => { root.reject_pair(item.request_id); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Paired Devices Card
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+
+                                Text {
+                                    text: root.is_ru ? "Подключенные устройства" : "Paired Devices";
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                    color: SyncTheme.text_primary;
+                                }
+
+                                if root.paired_devices.length == 0 : Text {
+                                    text: root.is_ru
+                                        ? "Пока нет одобренных устройств."
+                                        : "No paired devices yet.";
+                                    font-size: 13px;
+                                    color: SyncTheme.text_secondary;
+                                }
+
+                                for dev in root.paired_devices : Rectangle {
+                                    border-radius: SyncTheme.radius_md;
+                                    background: SyncTheme.surface_secondary;
+
+                                    HorizontalLayout {
+                                        padding: 12px;
+                                        spacing: 12px;
+
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 2px;
+                                            alignment: center;
+                                            Text {
+                                                text: dev.name;
+                                                font-size: 14px;
+                                                font-weight: 600;
+                                                color: SyncTheme.text_primary;
+                                                overflow: elide;
+                                            }
+                                            Text {
+                                                text: dev.last_seen_at != ""
+                                                    ? (dev.device_type + " | " + (root.is_ru ? "Активность: " : "Last seen: ") + dev.last_seen_at)
+                                                    : (dev.device_type + " | " + (root.is_ru ? "Еще не подключалось" : "Never connected"));
+                                                font-size: 12px;
+                                                color: SyncTheme.text_secondary;
+                                                overflow: elide;
+                                            }
+                                        }
+
+                                        IconButton {
+                                            commands: Icons.trash;
+                                            danger: true;
+                                            btn_size: 36px;
+                                            y: (parent.height - self.height) / 2;
+                                            tooltip: root.is_ru ? "Отозвать" : "Revoke";
+                                            clicked => { root.revoke_device(dev.id); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // TAB 3: SETTINGS
+                if root.active_tab == 3 : Flickable {
+                    content-width: self.width;
+                    content-height: settings-col.preferred-height;
+
+                    settings-col := VerticalLayout {
+                        padding: root.page_pad;
+                        spacing: 16px;
+
+                        Text {
+                            text: root.is_ru ? "Настройки" : "Settings";
+                            font-size: root.is_mobile_width ? 20px : 24px;
+                            font-weight: 700;
+                            color: SyncTheme.text_primary;
+                        }
+
+                        // Appearance & Language
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 14px;
+
+                                Text {
+                                    text: root.is_ru ? "Внешний вид и язык" : "Appearance & Language";
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                    color: SyncTheme.text_primary;
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.is_ru ? "Язык" : "Language";
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                    ActionButton {
+                                        label: "EN";
+                                        primary: !root.is_ru;
+                                        btn_height: 34px;
+                                        tooltip: "English";
+                                        clicked => { root.set_language(false); }
+                                    }
+                                    ActionButton {
+                                        label: "RU";
+                                        primary: root.is_ru;
+                                        btn_height: 34px;
+                                        tooltip: "Русский";
+                                        clicked => { root.set_language(true); }
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.is_ru ? "Тема" : "Theme";
+                                        font-size: 13px;
+                                        color: SyncTheme.text_secondary;
+                                        vertical-alignment: center;
+                                    }
+                                    IconButton {
+                                        commands: Icons.sun;
+                                        primary: !root.dark_mode;
+                                        btn_size: 36px;
+                                        tooltip: root.is_ru ? "Светлая" : "Light";
+                                        clicked => { root.set_dark_mode(false); }
+                                    }
+                                    IconButton {
+                                        commands: Icons.moon;
+                                        primary: root.dark_mode;
+                                        btn_size: 36px;
+                                        tooltip: root.is_ru ? "Темная" : "Dark";
+                                        clicked => { root.set_dark_mode(true); }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Library Folders
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+
+                                HorizontalLayout {
+                                    Text {
+                                        text: root.is_ru ? "Папки библиотеки" : "Library Folders";
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                        color: SyncTheme.text_primary;
+                                        horizontal-stretch: 1;
+                                        vertical-alignment: center;
+                                    }
+                                    IconButton {
+                                        commands: Icons.refresh;
+                                        enabled: !root.is_scanning;
+                                        btn_size: 34px;
+                                        tooltip: root.is_ru ? "Пересканировать" : "Rescan Library";
+                                        clicked => { root.rescan_library(); }
+                                    }
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: 36px;
+                                        border-radius: SyncTheme.radius_md;
+                                        background: SyncTheme.bg;
+                                        border-width: 1px;
+                                        border-color: SyncTheme.border;
+
+                                        Rectangle {
+                                            x: 10px;
+                                            y: 0px;
+                                            width: parent.width - 20px;
+                                            height: parent.height;
+
+                                            if root.new_folder_path == "" : Text {
+                                                width: parent.width;
+                                                height: parent.height;
+                                                text: "C:\\Users\\...\\Books";
+                                                color: SyncTheme.text_secondary;
+                                                font-size: 13px;
+                                                vertical-alignment: center;
+                                            }
+                                            TextInput {
+                                                width: parent.width;
+                                                height: parent.height;
+                                                text <=> root.new_folder_path;
+                                                font-size: 13px;
+                                                color: SyncTheme.text_primary;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
+                                    IconButton {
+                                        commands: Icons.folder_plus;
+                                        primary: true;
+                                        btn_size: 36px;
+                                        enabled: !root.is_scanning;
+                                        tooltip: root.is_ru ? "Добавить папку" : "Add Folder";
+                                        clicked => { root.add_folder(root.new_folder_path); }
+                                    }
+                                }
+
+                                if root.scan_status != "" : Text {
+                                    text: root.scan_status;
+                                    font-size: 12px;
+                                    color: SyncTheme.accent;
+                                    wrap: word-wrap;
+                                }
+
+                                for r in root.library_roots : Rectangle {
+                                    border-radius: SyncTheme.radius_md;
+                                    background: SyncTheme.surface_secondary;
+
+                                    HorizontalLayout {
+                                        padding: 10px;
+                                        spacing: 10px;
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 2px;
+                                            Text {
+                                                text: r.display_name;
+                                                font-size: 13px;
+                                                font-weight: 600;
+                                                color: SyncTheme.text_primary;
+                                                overflow: elide;
+                                            }
+                                            Text {
+                                                text: r.path + " (" + r.last_scan_label + ")";
+                                                font-size: 11px;
+                                                color: SyncTheme.text_secondary;
+                                                overflow: elide;
+                                            }
+                                        }
+                                        IconButton {
+                                            commands: Icons.trash;
+                                            danger: true;
+                                            btn_size: 32px;
+                                            tooltip: root.is_ru ? "Удалить" : "Remove";
+                                            clicked => { root.remove_folder(r.id); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Data directory
+                        Rectangle {
+                            border-radius: SyncTheme.radius_lg;
+                            background: SyncTheme.surface;
+                            border-width: 1px;
+                            border-color: SyncTheme.border;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 6px;
+                                Text {
+                                    text: root.is_ru ? "Каталог данных" : "Data Directory";
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    color: SyncTheme.text_primary;
+                                }
+                                Text {
+                                    text: root.data_dir_label;
+                                    font-size: 12px;
+                                    color: SyncTheme.text_secondary;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Persistent Mini-Player Bar (3-zone centered transport on desktop)
+        if root.has_active_audio && !root.player_expanded : Rectangle {
+            height: 68px;
+            background: SyncTheme.surface;
+            border-width: 0px;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: 1px;
+                background: SyncTheme.border;
+            }
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                height: 3px;
+                width: parent.width * max(0.0, min(1.0, root.player_progress));
+                background: SyncTheme.accent;
+            }
+
+            // Desktop 3-zone layout: Left info | CENTERED transport | Right time & speed
+            if !root.is_mobile_width : Rectangle {
+                width: parent.width;
+                height: parent.height;
+
+                // Left zone: cover + title/chapter
+                Rectangle {
+                    x: 16px;
+                    y: 0px;
+                    width: min(320px, parent.width * 0.32);
+                    height: parent.height;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Rectangle {
+                            width: 44px;
+                            height: 44px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 6px;
+                            background: SyncTheme.surface_secondary;
+                            clip: true;
+
+                            if root.player_has_cover : Image {
+                                source: root.player_cover_image;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: cover;
+                            }
+                            if !root.player_has_cover : Text {
+                                text: root.player_cover_initials;
+                                font-size: 13px;
+                                font-weight: 700;
+                                color: SyncTheme.text_secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: root.player_title;
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: SyncTheme.text_primary;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: root.player_chapter != "" ? root.player_chapter : root.player_author;
+                                font-size: 11px;
+                                color: SyncTheme.text_secondary;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.player_expanded = true; }
+                    }
+                }
+
+                // Center zone: dead-center playback controls
+                HorizontalLayout {
+                    x: (parent.width - self.width) / 2;
+                    y: 0px;
+                    height: parent.height;
+                    spacing: 10px;
+                    alignment: center;
+
+                    IconButton {
+                        commands: Icons.rewind;
+                        btn_size: 36px;
+                        icon_size: 15px;
+                        y: (parent.height - self.height) / 2;
+                        badge_text: "15";
+                        tooltip: "-15s";
+                        clicked => { root.player_seek_back(); }
+                    }
+                    IconButton {
+                        commands: root.is_playing ? Icons.pause : Icons.play;
+                        filled: true;
+                        primary: true;
+                        btn_size: 42px;
+                        icon_size: 19px;
+                        radius: 21px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_playing ? (root.is_ru ? "Пауза" : "Pause") : (root.is_ru ? "Воспроизвести" : "Play");
+                        clicked => { root.player_toggle_play(); }
+                    }
+                    IconButton {
+                        commands: Icons.forward;
+                        btn_size: 36px;
+                        icon_size: 15px;
+                        y: (parent.height - self.height) / 2;
+                        badge_text: "30";
+                        tooltip: "+30s";
+                        clicked => { root.player_seek_forward(); }
+                    }
+                }
+
+                // Right zone: time, speed, expand
+                HorizontalLayout {
+                    x: parent.width - self.width - 16px;
+                    y: 0px;
+                    height: parent.height;
+                    spacing: 8px;
+                    alignment: end;
+
+                    Text {
+                        text: root.player_position_label + " / " + root.player_duration_label;
+                        font-size: 12px;
+                        color: SyncTheme.text_secondary;
+                        vertical-alignment: center;
+                    }
+                    ActionButton {
+                        label: root.player_speed_label;
+                        btn_height: 34px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "Скорость" : "Speed";
+                        clicked => { root.player_cycle_speed(); }
+                    }
+                    IconButton {
+                        commands: Icons.expand;
+                        btn_size: 34px;
+                        icon_size: 16px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "Развернуть" : "Expand";
+                        clicked => { root.player_expanded = true; }
+                    }
+                }
+            }
+
+            // Mobile compact layout
+            if root.is_mobile_width : HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            width: 40px;
+                            height: 40px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 6px;
+                            background: SyncTheme.surface_secondary;
+                            clip: true;
+
+                            if root.player_has_cover : Image {
+                                source: root.player_cover_image;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: cover;
+                            }
+                            if !root.player_has_cover : Text {
+                                text: root.player_cover_initials;
+                                font-size: 12px;
+                                font-weight: 700;
+                                color: SyncTheme.text_secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: root.player_title;
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: SyncTheme.text_primary;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: root.player_position_label + " / " + root.player_duration_label;
+                                font-size: 11px;
+                                color: SyncTheme.text_secondary;
+                            }
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.player_expanded = true; }
+                    }
+                }
+
+                IconButton {
+                    commands: root.is_playing ? Icons.pause : Icons.play;
+                    filled: true;
+                    primary: true;
+                    btn_size: 40px;
+                    icon_size: 18px;
+                    radius: 20px;
+                    y: (parent.height - self.height) / 2;
+                    tooltip: root.is_playing ? (root.is_ru ? "Пауза" : "Pause") : (root.is_ru ? "Воспроизвести" : "Play");
+                    clicked => { root.player_toggle_play(); }
+                }
+                IconButton {
+                    commands: Icons.expand;
+                    btn_size: 34px;
+                    icon_size: 16px;
+                    y: (parent.height - self.height) / 2;
+                    tooltip: root.is_ru ? "Развернуть" : "Expand";
+                    clicked => { root.player_expanded = true; }
+                }
+            }
+        }
+
+        // Bottom Navigation Bar for mobile widths
+        if root.is_mobile_width : Rectangle {
+            height: 56px;
+            background: SyncTheme.surface;
+
+            Rectangle {
+                y: 0px;
+                width: parent.width;
+                height: 1px;
+                background: SyncTheme.border;
+            }
+
+            HorizontalLayout {
+                width: parent.width;
+                height: parent.height;
+                spacing: 0px;
+                BottomNavItem {
+                    width: parent.width / 4;
+                    label: root.is_ru ? "Книги" : "Library";
+                    icon_commands: Icons.library;
+                    active: root.active_tab == 0;
+                    clicked => { root.active_tab = 0; }
+                }
+                BottomNavItem {
+                    width: parent.width / 4;
+                    label: root.is_ru ? "Чтение" : "Reader";
+                    icon_commands: Icons.reader;
+                    active: root.active_tab == 1;
+                    clicked => { root.active_tab = 1; }
+                }
+                BottomNavItem {
+                    width: parent.width / 4;
+                    label: root.is_ru ? "Связь" : "Tailscale";
+                    icon_commands: Icons.tailscale;
+                    active: root.active_tab == 2;
+                    badge_count: root.pending_pairs.length;
+                    clicked => { root.active_tab = 2; }
+                }
+                BottomNavItem {
+                    width: parent.width / 4;
+                    label: root.is_ru ? "Опции" : "Settings";
+                    icon_commands: Icons.settings;
+                    active: root.active_tab == 3;
+                    clicked => { root.active_tab = 3; }
+                }
+            }
+        }
+    }
+
+    // Expandable Full Player Overlay
+    if root.has_active_audio && root.player_expanded : Rectangle {
+        width: root.width;
+        height: root.height;
+        background: SyncTheme.bg;
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // Pinned top header bar
+            Rectangle {
+                height: 54px;
+                background: SyncTheme.surface;
+                Rectangle {
+                    y: parent.height - 1px;
+                    width: parent.width;
+                    height: 1px;
+                    background: SyncTheme.border;
+                }
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 12px;
+                    IconButton {
+                        commands: Icons.collapse;
+                        btn_size: 36px;
+                        icon_size: 18px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "Свернуть" : "Collapse";
+                        clicked => { root.player_expanded = false; }
+                    }
+                    Text {
+                        text: root.is_ru ? "Аудиоплеер" : "Audio Player";
+                        font-size: 15px;
+                        font-weight: 600;
+                        color: SyncTheme.text_primary;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    if root.sleep_timer_label != "" : Badge {
+                        y: (parent.height - self.height) / 2;
+                        text: root.sleep_timer_label;
+                        accent: true;
+                    }
+                }
+            }
+
+            Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: exp-body.preferred-height;
+
+                exp-body := VerticalLayout {
+                    width: parent.width;
+                    min-height: parent.height;
+                    alignment: center;
+                    padding: root.is_mobile_width ? 18px : 32px;
+                    spacing: root.is_mobile_width ? 14px : 20px;
+
+                HorizontalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: min(240px, max(120px, root.height - 340px));
+                        height: min(240px, max(120px, root.height - 340px));
+                        border-radius: 12px;
+                        background: SyncTheme.surface_secondary;
+                        border-width: 1px;
+                        border-color: SyncTheme.border;
+                        clip: true;
+
+                        if root.player_has_cover : Image {
+                            source: root.player_cover_image;
+                            width: parent.width;
+                            height: parent.height;
+                            image-fit: cover;
+                        }
+                        if !root.player_has_cover : Text {
+                            text: root.player_cover_initials;
+                            font-size: 42px;
+                            font-weight: 700;
+                            color: SyncTheme.text_secondary;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: root.player_title;
+                        font-size: root.is_mobile_width ? 18px : 22px;
+                        font-weight: 700;
+                        color: SyncTheme.text_primary;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: root.player_author;
+                        font-size: 14px;
+                        color: SyncTheme.text_secondary;
+                        horizontal-alignment: center;
+                    }
+                    if root.player_chapter != "" : Text {
+                        text: root.player_chapter;
+                        font-size: 13px;
+                        color: SyncTheme.accent;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                // Responsive Scrubber bar
+                HorizontalLayout {
+                    alignment: center;
+                    VerticalLayout {
+                        width: min(520px, root.width - 48px);
+                        spacing: 6px;
+                        seek-bar := Rectangle {
+                            height: 16px;
+                            Rectangle {
+                                y: 5px;
+                                height: 6px;
+                                width: parent.width;
+                                border-radius: 3px;
+                                background: SyncTheme.surface_secondary;
+                            }
+                            Rectangle {
+                                x: 0px;
+                                y: 5px;
+                                height: 6px;
+                                width: parent.width * max(0.0, min(1.0, root.player_progress));
+                                border-radius: 3px;
+                                background: SyncTheme.accent;
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.player_seek_fraction(max(0.0, min(1.0, self.mouse-x / parent.width)));
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            Text {
+                                text: root.player_position_label;
+                                font-size: 12px;
+                                color: SyncTheme.text_secondary;
+                                horizontal-stretch: 1;
+                            }
+                            Text {
+                                text: root.player_duration_label;
+                                font-size: 12px;
+                                color: SyncTheme.text_secondary;
+                            }
+                        }
+                    }
+                }
+
+                // Icon Transport controls (strictly aligned on horizontal midline)
+                HorizontalLayout {
+                    height: 56px;
+                    alignment: center;
+                    spacing: root.is_mobile_width ? 8px : 14px;
+                    IconButton {
+                        commands: Icons.prev_ch;
+                        btn_size: 40px;
+                        icon_size: 18px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "Пред. глава" : "Prev chapter";
+                        clicked => { root.player_prev_chapter(); }
+                    }
+                    IconButton {
+                        commands: Icons.rewind;
+                        btn_size: 42px;
+                        icon_size: 16px;
+                        y: (parent.height - self.height) / 2;
+                        badge_text: "15";
+                        tooltip: "-15s";
+                        clicked => { root.player_seek_back(); }
+                    }
+                    IconButton {
+                        commands: root.is_playing ? Icons.pause : Icons.play;
+                        filled: true;
+                        primary: true;
+                        btn_size: 56px;
+                        icon_size: 24px;
+                        radius: 28px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_playing ? (root.is_ru ? "Пауза" : "Pause") : (root.is_ru ? "Воспроизвести" : "Play");
+                        clicked => { root.player_toggle_play(); }
+                    }
+                    IconButton {
+                        commands: Icons.forward;
+                        btn_size: 42px;
+                        icon_size: 16px;
+                        y: (parent.height - self.height) / 2;
+                        badge_text: "30";
+                        tooltip: "+30s";
+                        clicked => { root.player_seek_forward(); }
+                    }
+                    IconButton {
+                        commands: Icons.next_ch;
+                        btn_size: 40px;
+                        icon_size: 18px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "След. глава" : "Next chapter";
+                        clicked => { root.player_next_chapter(); }
+                    }
+                }
+
+                HorizontalLayout {
+                    height: 38px;
+                    alignment: center;
+                    spacing: 12px;
+                    ActionButton {
+                        label: root.player_speed_label;
+                        btn_height: 36px;
+                        y: (parent.height - self.height) / 2;
+                        tooltip: root.is_ru ? "Скорость воспроизведения" : "Playback speed";
+                        clicked => { root.player_cycle_speed(); }
+                    }
+                    IconButton {
+                        commands: Icons.moon;
+                        primary: root.sleep_timer_label != "";
+                        btn_size: 36px;
+                        icon_size: 17px;
+                        y: (parent.height - self.height) / 2;
+                        badge_text: root.sleep_timer_label;
+                        tooltip: root.is_ru ? "Таймер сна" : "Sleep timer";
+                        clicked => { root.player_cycle_sleep(); }
+                    }
+                }
+            }
+            }
+        }
+    }
+}

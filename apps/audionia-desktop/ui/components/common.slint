@@ -1,0 +1,393 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+
+export component AudioniaButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> ghost: false;
+    in property <bool> enabled: true;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: compact ? 34px : 40px;
+    min-width: compact ? 64px : 88px;
+    border-radius: Theme.radius_md;
+    border-width: focus_scope.has-focus ? 2px : ((primary || ghost) ? 0px : 1px);
+    border-color: focus_scope.has-focus ? Theme.accent : (danger ? Theme.danger : Theme.border);
+    background: !enabled ? Theme.surface_secondary
+        : primary ? (touch.pressed ? Theme.accent_hover : (touch.has-hover ? Theme.accent_hover : Theme.accent))
+        : danger ? (touch.has-hover ? Theme.danger : Theme.danger_subtle)
+        : ghost ? (touch.has-hover ? Theme.surface_secondary : transparent)
+        : (touch.has-hover ? Theme.surface_hover : Theme.surface);
+
+    animate background { duration: Theme.dur_fast; }
+
+    forward-focus: focus_scope;
+
+    focus_scope := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    accessible-role: button;
+    accessible-label: root.text;
+
+    HorizontalLayout {
+        padding-left: compact ? 12px : 16px;
+        padding-right: compact ? 12px : 16px;
+        alignment: center;
+        Text {
+            text: root.text;
+            color: !enabled ? Theme.text_secondary
+                : primary ? Theme.accent_text
+                : danger ? (touch.has-hover ? Theme.accent_text : Theme.danger)
+                : Theme.text_primary;
+            font-size: compact ? Theme.text_sm : Theme.text_base;
+            font-weight: primary ? 600 : 500;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SearchField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: Strings.search_library_placeholder;
+    callback accepted(string);
+    callback edited(string);
+
+    height: 40px;
+    border-radius: Theme.radius_md;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.border;
+
+    animate border-color { duration: Theme.dur_fast; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+
+        Rectangle {
+            width: 16px;
+            Text {
+                text: "Q";
+                color: Theme.text_secondary;
+                font-size: 12px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            clip: true;
+
+            if root.text == "" : Text {
+                text: root.placeholder;
+                color: Theme.text_secondary;
+                font-size: Theme.text_base;
+                vertical-alignment: center;
+                width: parent.width;
+                height: parent.height;
+            }
+
+            input := TextInput {
+                text <=> root.text;
+                color: Theme.text_primary;
+                font-size: Theme.text_base;
+                vertical-alignment: center;
+                single-line: true;
+                width: parent.width;
+                height: parent.height;
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(self.text); }
+            }
+        }
+
+        if root.text != "" : Rectangle {
+            width: 24px;
+            border-radius: Theme.radius_sm;
+            background: clear_touch.has-hover ? Theme.surface_hover : transparent;
+            Text {
+                text: "x";
+                color: Theme.text_secondary;
+                font-size: 13px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            clear_touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.text = "";
+                    root.edited("");
+                }
+            }
+        }
+    }
+}
+
+export component FilterChip inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 34px;
+    border-radius: Theme.radius_md;
+    border-width: focus_scope.has-focus ? 2px : 1px;
+    border-color: focus_scope.has-focus ? Theme.accent : (active ? Theme.accent : Theme.border);
+    background: active ? Theme.accent_subtle : (touch.has-hover ? Theme.surface_hover : Theme.surface);
+
+    animate background { duration: Theme.dur_fast; }
+
+    forward-focus: focus_scope;
+    focus_scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    accessible-role: button;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        Text {
+            text: root.label;
+            color: active ? Theme.accent : Theme.text_primary;
+            font-size: Theme.text_sm;
+            font-weight: active ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component ProgressBar inherits Rectangle {
+    in property <float> value: 0.0;
+    in property <color> track_color: Theme.surface_secondary;
+    in property <color> fill_color: Theme.accent;
+
+    height: 4px;
+    border-radius: 2px;
+    background: track_color;
+    clip: true;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        width: parent.width * clamp(root.value, 0.0, 1.0);
+        border-radius: parent.border-radius;
+        background: fill_color;
+
+        animate width { duration: Theme.dur_state; }
+    }
+}
+
+export component SettingsRow inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle: "";
+    in property <bool> show_divider: true;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 14px;
+            padding-bottom: 14px;
+            spacing: 16px;
+            alignment: space-between;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                alignment: center;
+                Text {
+                    text: root.title;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_base;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                }
+                if root.subtitle != "" : Text {
+                    text: root.subtitle;
+                    color: Theme.text_secondary;
+                    font-size: Theme.text_sm;
+                    wrap: word-wrap;
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                @children
+            }
+        }
+
+        if root.show_divider : Rectangle {
+            height: 1px;
+            background: Theme.border;
+        }
+    }
+}
+
+export component EmptyState inherits Rectangle {
+    in property <string> title;
+    in property <string> message;
+    in property <string> action_label: "";
+    callback action_clicked();
+
+    background: Theme.surface;
+    border-radius: Theme.radius_lg;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: 32px;
+        spacing: 12px;
+        alignment: center;
+
+        Text {
+            text: root.title;
+            color: Theme.text_primary;
+            font-size: Theme.text_lg;
+            font-weight: 600;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: root.message;
+            color: Theme.text_secondary;
+            font-size: Theme.text_base;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            max-width: 480px;
+        }
+
+        if root.action_label != "" : HorizontalLayout {
+            alignment: center;
+            padding-top: 6px;
+            AudioniaButton {
+                text: root.action_label;
+                primary: true;
+                clicked => { root.action_clicked(); }
+            }
+        }
+    }
+}
+
+export component LoadingState inherits Rectangle {
+    in property <string> message: Strings.loading_library;
+
+    background: Theme.surface;
+    border-radius: Theme.radius_lg;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: 32px;
+        spacing: 12px;
+        alignment: center;
+
+        Text {
+            text: root.message;
+            color: Theme.text_secondary;
+            font-size: Theme.text_base;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+export component ModalDialog inherits Rectangle {
+    in property <bool> open: false;
+    in property <string> title;
+    callback close_requested();
+
+    visible: root.open;
+    x: 0px;
+    y: 0px;
+    background: Theme.scrim;
+
+    TouchArea {
+        enabled: root.open;
+        clicked => { root.close_requested(); }
+    }
+
+    FocusScope {
+        enabled: root.open;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close_requested();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    Rectangle {
+        width: min(460px, root.width - 32px);
+        x: (root.width - self.width) / 2;
+        y: max(32px, (root.height - self.height) / 2);
+        background: Theme.surface;
+        border-radius: Theme.radius_lg;
+        border-width: 1px;
+        border-color: Theme.border_strong;
+
+        TouchArea { /* absorb clicks inside dialog */ }
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+
+            HorizontalLayout {
+                alignment: space-between;
+                Text {
+                    text: root.title;
+                    color: Theme.text_primary;
+                    font-size: Theme.text_lg;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                AudioniaButton {
+                    text: Strings.close;
+                    ghost: true;
+                    compact: true;
+                    clicked => { root.close_requested(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: Theme.border;
+            }
+
+            @children
+        }
+    }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "audionia-tailscale-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Audionia Contributors"]
+description = "Audionia Sync - Tailscale-connected Windows desktop companion and server"
+
+[dependencies]
+audionia-domain = { workspace = true }
+audionia-app = { workspace = true }
+audionia-remote = { workspace = true, features = ["server", "client"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-skia", "renderer-software", "compat-1-2"] }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+arboard = "3"
+
+[build-dependencies]
+slint-build = { workspace = true }

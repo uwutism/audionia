@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Audionia</string>
+    <string name="playback_channel_name">Audionia Playback</string>
+    <string name="playback_channel_description">Media playback controls for Audionia audiobooks</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_rewind">Back 15s</string>
+    <string name="action_forward">Forward 30s</string>
+    <string name="action_stop">Stop</string>
+</resources>
